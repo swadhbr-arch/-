@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>سباق النيون 3D</title>
+    <title>قفزة المدار 3D</title>
     <style>
         :root {
-            --bg: #070b14;
-            --card: rgba(15, 23, 42, 0.84);
+            --bg: #060913;
+            --card: rgba(15, 23, 42, 0.86);
             --cyan: #00f3ff;
             --pink: #ff2a6d;
             --gold: #ffd000;
-            --green: #22c55e;
+            --purple: #a855f7;
             --text: #f8fafc;
             --muted: #94a3b8;
         }
@@ -80,12 +80,12 @@
 
         .pill.score span { color: var(--cyan); }
         .pill.best span { color: var(--gold); }
-        .pill.shield {
-            color: var(--green);
-            border-color: rgba(34, 197, 94, 0.45);
+        .pill.combo {
+            color: var(--purple);
+            border-color: rgba(168, 85, 247, 0.45);
             display: none;
         }
-        .pill.shield.active { display: flex; }
+        .pill.combo.active { display: flex; }
 
         .controls-top {
             display: flex;
@@ -113,7 +113,7 @@
             bottom: max(14px, env(safe-area-inset-bottom));
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(15, 23, 42, 0.68);
+            background: rgba(15, 23, 42, 0.72);
             border: 1px solid rgba(255, 255, 255, 0.1);
             padding: 6px 14px;
             border-radius: 999px;
@@ -127,7 +127,7 @@
         .overlay {
             position: fixed;
             inset: 0;
-            background: rgba(7, 11, 20, 0.82);
+            background: rgba(6, 9, 19, 0.84);
             backdrop-filter: blur(8px);
             display: none;
             align-items: center;
@@ -212,9 +212,9 @@
 
     <div class="hud">
         <div class="stats-group">
-            <div class="pill score">النقاط: <span id="scoreVal">0</span></div>
+            <div class="pill score">الارتفاع: <span id="scoreVal">0</span></div>
             <div class="pill best">الأعلى: <span id="bestVal">0</span></div>
-            <div class="pill shield" id="shieldBadge">درع نشط</div>
+            <div class="pill combo" id="comboBadge">تتابع ×<span id="comboVal">2</span></div>
         </div>
         <div class="controls-top">
             <button class="icon-btn" id="pauseBtn" title="إيقاف مؤقت">❚❚</button>
@@ -222,26 +222,26 @@
         </div>
     </div>
 
-    <div class="hint-bar">اسحب يميناً أو يساراً للتبديل • اضغط للقفز</div>
+    <div class="hint-bar">اسحب يميناً أو يساراً لتدوير البرج والهبوط على المنصات</div>
 
     <div class="overlay show" id="startOverlay">
         <div class="card">
-            <h1>سباق النيون 3D</h1>
-            <p>انطلق في مسار النيون، وتفادَ العوائق الحمراء بأقصى سرعة ممكنة.</p>
+            <h1>قفزة المدار 3D</h1>
+            <p>اقفز صعوداً حول برج النيون، وأدِر المدار لتهبط بأمان فوق المنصات المضيئة.</p>
             <div class="features">
-                • <strong>سحب يمين/يسار:</strong> انتقال فوري بين المسارات الثلاثة.<br>
-                • <strong>نقرة سريعة:</strong> قفز لتجاوز الحواجز المنخفضة.<br>
-                • <strong>مكعبات الذهب:</strong> +25 نقطة إضافية.<br>
-                • <strong>كرات الطاقة الخضراء:</strong> تمنحك درعاً واقياً.
+                • <strong>سحب يمين/يسار:</strong> تدوير البرج بسلاسة في أي اتجاه.<br>
+                • <strong>المنصات الزرقاء:</strong> تمنحك قفزة تلقائية نحو الأعلى.<br>
+                • <strong>المناطق الحمراء:</strong> ليزر حارق يُنهي المحاولة فوراً.<br>
+                • <strong>المنصات الذهبية:</strong> قفزة فائقة + مضاعفة النقاط.
             </div>
-            <button class="primary-btn" id="startBtn">ابدأ اللعب</button>
+            <button class="primary-btn" id="startBtn">ابدأ الصعود</button>
         </div>
     </div>
 
     <div class="overlay" id="pauseOverlay">
         <div class="card">
             <h1>اللعبة متوقفة</h1>
-            <p>خذ نفساً، المسار بانتظارك.</p>
+            <p>المدار بانتظار عودتك.</p>
             <button class="primary-btn" id="resumeBtn">استئناف</button>
             <button class="secondary-btn" id="restartFromPauseBtn">إعادة من البداية</button>
         </div>
@@ -249,8 +249,8 @@
 
     <div class="overlay" id="gameOverOverlay">
         <div class="card">
-            <h1 style="color: var(--pink);">انتهت المحاولة</h1>
-            <p>نتيجتك في هذه الجولة:</p>
+            <h1 style="color: var(--pink);">سقطت من المدار</h1>
+            <p>الارتفاع الذي وصلت إليه:</p>
             <div class="final-score" id="finalScoreVal">0</div>
             <button class="primary-btn" id="restartBtn">العب مرة أخرى</button>
         </div>
@@ -258,13 +258,18 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
-        const STORAGE_KEY = 'neon_runner_3d_best';
-        const LANES = [-2.4, 0, 2.4];
+        const STORAGE_KEY = 'orbit_jump_3d_best';
+        const TOWER_RADIUS = 1.65;
+        const PLAYER_ORBIT_RADIUS = 2.45;
+        const LEVEL_STEP = 2.35;
+        const SEGMENT_COUNT = 8;
+        const SEGMENT_ARC = (Math.PI * 2) / SEGMENT_COUNT;
 
         const canvas = document.getElementById('gameCanvas');
         const scoreEl = document.getElementById('scoreVal');
         const bestEl = document.getElementById('bestVal');
-        const shieldBadge = document.getElementById('shieldBadge');
+        const comboBadge = document.getElementById('comboBadge');
+        const comboValEl = document.getElementById('comboVal');
         const finalScoreEl = document.getElementById('finalScoreVal');
 
         const startOverlay = document.getElementById('startOverlay');
@@ -274,11 +279,11 @@
         let bestScore = Number(localStorage.getItem(STORAGE_KEY) || 0);
         bestEl.textContent = bestScore;
 
-        // مؤثرات صوتية خفيفة بدون ملفات خارجية
+        // نظام الصوت المدمج
         let soundEnabled = true;
         let audioCtx = null;
 
-        function playSound(type) {
+        function playSound(type, pitchBoost = 0) {
             if (!soundEnabled) return;
             try {
                 if (!audioCtx) {
@@ -291,50 +296,50 @@
                 const gain = audioCtx.createGain();
                 const now = audioCtx.currentTime;
 
-                if (type === 'jump') {
+                if (type === 'bounce') {
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(320, now);
-                    osc.frequency.exponentialRampToValueAtTime(640, now + 0.13);
+                    const base = 300 + Math.min(350, pitchBoost * 35);
+                    osc.frequency.setValueAtTime(base, now);
+                    osc.frequency.exponentialRampToValueAtTime(base * 1.8, now + 0.13);
                     gain.gain.setValueAtTime(0.09, now);
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
                     osc.connect(gain); gain.connect(audioCtx.destination);
                     osc.start(now); osc.stop(now + 0.14);
-                } else if (type === 'coin') {
+                } else if (type === 'boost') {
                     osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(780, now);
-                    osc.frequency.exponentialRampToValueAtTime(1180, now + 0.11);
-                    gain.gain.setValueAtTime(0.08, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-                    osc.connect(gain); gain.connect(audioCtx.destination);
-                    osc.start(now); osc.stop(now + 0.12);
-                } else if (type === 'shield') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(440, now);
-                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.22);
-                    gain.gain.setValueAtTime(0.1, now);
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(1240, now + 0.22);
+                    gain.gain.setValueAtTime(0.11, now);
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
                     osc.connect(gain); gain.connect(audioCtx.destination);
                     osc.start(now); osc.stop(now + 0.23);
+                } else if (type === 'gem') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, now);
+                    osc.frequency.exponentialRampToValueAtTime(1320, now + 0.1);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(now); osc.stop(now + 0.11);
                 } else if (type === 'hit') {
                     osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(190, now);
-                    osc.frequency.exponentialRampToValueAtTime(55, now + 0.28);
+                    osc.frequency.setValueAtTime(180, now);
+                    osc.frequency.exponentialRampToValueAtTime(50, now + 0.3);
                     gain.gain.setValueAtTime(0.14, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
                     osc.connect(gain); gain.connect(audioCtx.destination);
-                    osc.start(now); osc.stop(now + 0.3);
+                    osc.start(now); osc.stop(now + 0.32);
                 }
             } catch (_) {}
         }
 
         // إعداد مشهد Three.js
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x070b14);
-        scene.fog = new THREE.FogExp2(0x070b14, 0.022);
+        scene.background = new THREE.Color(0x060913);
+        scene.fog = new THREE.FogExp2(0x060913, 0.026);
 
-        const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 120);
-        camera.position.set(0, 4.4, 8.5);
-        camera.lookAt(0, 1.2, -8);
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 4.5, 9.2);
 
         const renderer = new THREE.WebGLRenderer({
             canvas,
@@ -344,154 +349,242 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(window.innerWidth, window.innerHeight);
 
-        // إضاءة واضحة واقتصادية
-        const hemiLight = new THREE.HemisphereLight(0xa5f3fc, 0x0f172a, 1.15);
+        const hemiLight = new THREE.HemisphereLight(0xbef2ff, 0x0f172a, 1.2);
         scene.add(hemiLight);
 
-        const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
-        dirLight.position.set(5, 12, 6);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+        dirLight.position.set(6, 14, 8);
         scene.add(dirLight);
 
-        // أرضية المسار وشبكة الحركة
-        const trackGeo = new THREE.BoxGeometry(8.6, 0.35, 110);
-        const trackMat = new THREE.MeshStandardMaterial({
+        // مجموعة البرج القابلة للتدوير
+        const towerGroup = new THREE.Group();
+        scene.add(towerGroup);
+
+        // عمود البرج المركزي الممتد
+        const coreGeo = new THREE.CylinderGeometry(TOWER_RADIUS, TOWER_RADIUS, 160, 24);
+        const coreMat = new THREE.MeshStandardMaterial({
             color: 0x0f172a,
-            roughness: 0.45,
-            metalness: 0.25
+            roughness: 0.4,
+            metalness: 0.35
         });
-        const trackMesh = new THREE.Mesh(trackGeo, trackMat);
-        trackMesh.position.set(0, -0.2, -45);
-        scene.add(trackMesh);
+        const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+        towerGroup.add(coreMesh);
 
-        // خطوط المسارات الثلاثة
-        const lineGeo = new THREE.BoxGeometry(0.08, 0.04, 110);
-        const lineMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
-        [-1.2, 1.2, -3.9, 3.9].forEach((xPos, idx) => {
-            const line = new THREE.Mesh(
-                lineGeo,
-                idx >= 2 ? new THREE.MeshBasicMaterial({ color: 0x00f3ff }) : lineMat
+        // خطوط نيون عمودية على البرج لإظهار الدوران بوضوح
+        const stripeGeo = new THREE.BoxGeometry(0.07, 160, 0.07);
+        const stripeMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+        for (let i = 0; i < SEGMENT_COUNT; i++) {
+            const angle = i * SEGMENT_ARC;
+            const stripe = new THREE.Mesh(stripeGeo, stripeMat);
+            stripe.position.set(
+                Math.sin(angle) * (TOWER_RADIUS + 0.02),
+                0,
+                Math.cos(angle) * (TOWER_RADIUS + 0.02)
             );
-            line.position.set(xPos, -0.01, -45);
-            scene.add(line);
-        });
-
-        // عوارض جانبية متحركة لإعطاء إحساس السرعة
-        const sidePosts = [];
-        const postGeo = new THREE.BoxGeometry(0.22, 1.4, 0.22);
-        const postMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
-        for (let i = 0; i < 18; i++) {
-            const zPos = -i * 6;
-            const leftP = new THREE.Mesh(postGeo, postMat);
-            leftP.position.set(-4.35, 0.5, zPos);
-            const rightP = new THREE.Mesh(postGeo, postMat);
-            rightP.position.set(4.35, 0.5, zPos);
-            scene.add(leftP, rightP);
-            sidePosts.push(leftP, rightP);
+            stripe.rotation.y = angle;
+            towerGroup.add(stripe);
         }
 
-        // مركبة اللاعب
+        // كرة اللاعب المضيئة مع هالة
         const playerGroup = new THREE.Group();
-        const bodyMesh = new THREE.Mesh(
-            new THREE.BoxGeometry(1.15, 0.65, 1.85),
+        const ballMesh = new THREE.Mesh(
+            new THREE.SphereGeometry(0.36, 20, 20),
             new THREE.MeshStandardMaterial({
                 color: 0x00f3ff,
-                emissive: 0x005f73,
-                roughness: 0.25,
-                metalness: 0.4
+                emissive: 0x007791,
+                roughness: 0.15,
+                metalness: 0.2
             })
         );
-        bodyMesh.position.y = 0.45;
-
-        const cockpitMesh = new THREE.Mesh(
-            new THREE.BoxGeometry(0.75, 0.35, 0.85),
-            new THREE.MeshStandardMaterial({
-                color: 0xf8fafc,
-                roughness: 0.15
-            })
+        const ringMesh = new THREE.Mesh(
+            new THREE.TorusGeometry(0.48, 0.04, 10, 24),
+            new THREE.MeshBasicMaterial({ color: 0x00f3ff })
         );
-        cockpitMesh.position.set(0, 0.82, -0.1);
-
-        const shieldMesh = new THREE.Mesh(
-            new THREE.SphereGeometry(1.45, 16, 16),
-            new THREE.MeshBasicMaterial({
-                color: 0x22c55e,
-                wireframe: true,
-                transparent: true,
-                opacity: 0.55
-            })
-        );
-        shieldMesh.position.y = 0.65;
-        shieldMesh.visible = false;
-
-        playerGroup.add(bodyMesh, cockpitMesh, shieldMesh);
+        ringMesh.rotation.x = Math.PI / 2;
+        playerGroup.add(ballMesh, ringMesh);
+        playerGroup.position.set(0, 1.2, PLAYER_ORBIT_RADIUS);
         scene.add(playerGroup);
 
-        // قوالب العوائق والمكافآت
-        const obstacleGeoLow = new THREE.BoxGeometry(1.55, 0.9, 1.2);
-        const obstacleGeoTall = new THREE.BoxGeometry(1.55, 2.1, 1.2);
-        const obstacleMat = new THREE.MeshStandardMaterial({
+        // قوالب المنصات والبلورات
+        const segGeo = new THREE.CylinderGeometry(
+            PLAYER_ORBIT_RADIUS + 0.52,
+            PLAYER_ORBIT_RADIUS + 0.52,
+            0.34,
+            12,
+            1,
+            false,
+            0,
+            SEGMENT_ARC * 0.92
+        );
+
+        const safeMat = new THREE.MeshStandardMaterial({
+            color: 0x0284c7,
+            emissive: 0x0369a1,
+            roughness: 0.3
+        });
+
+        const hazardMat = new THREE.MeshStandardMaterial({
             color: 0xff2a6d,
-            emissive: 0x590d22,
-            roughness: 0.35
+            emissive: 0x881337,
+            roughness: 0.3
         });
 
-        const coinGeo = new THREE.OctahedronGeometry(0.52, 0);
-        const coinMat = new THREE.MeshStandardMaterial({
+        const boostMat = new THREE.MeshStandardMaterial({
             color: 0xffd000,
-            emissive: 0x664d00,
-            roughness: 0.2,
-            metalness: 0.5
+            emissive: 0x854d0e,
+            roughness: 0.2
         });
 
-        const shieldItemGeo = new THREE.IcosahedronGeometry(0.55, 0);
-        const shieldItemMat = new THREE.MeshStandardMaterial({
-            color: 0x22c55e,
-            emissive: 0x14532d,
-            roughness: 0.25
+        const gemGeo = new THREE.OctahedronGeometry(0.28, 0);
+        const gemMat = new THREE.MeshStandardMaterial({
+            color: 0xa855f7,
+            emissive: 0x581c87,
+            roughness: 0.2
         });
 
-        let entities = [];
+        let levels = [];
         let gameState = 'menu'; // 'menu' | 'playing' | 'paused' | 'gameover'
         let score = 0;
-        let distanceScore = 0;
-        let speed = 18;
-        let spawnTimer = 0;
+        let maxHeight = 0;
+        let highestGeneratedIndex = 0;
+        let combo = 0;
 
-        let currentLane = 1; // 0, 1, 2
-        let playerY = 0;
+        let playerY = 1.2;
         let playerVy = 0;
-        let isGrounded = true;
-        let hasShield = false;
+        let towerRotation = 0;
+        let targetRotation = 0;
 
-        const GRAVITY = 28;
-        const JUMP_VELOCITY = 11.2;
+        const GRAVITY = 26;
+        const NORMAL_JUMP = 12.6;
+        const BOOST_JUMP = 19.2;
 
-        function setShield(active) {
-            hasShield = active;
-            shieldMesh.visible = active;
-            shieldBadge.classList.toggle('active', active);
+        function updateComboUI() {
+            if (combo >= 2) {
+                comboValEl.textContent = combo;
+                comboBadge.classList.add('active');
+            } else {
+                comboBadge.classList.remove('active');
+            }
         }
 
-        function clearEntities() {
-            for (const item of entities) {
-                scene.remove(item.mesh);
+        function clearLevels() {
+            for (const lvl of levels) {
+                towerGroup.remove(lvl.group);
             }
-            entities = [];
+            levels = [];
+        }
+
+        function createLevel(index) {
+            const lvlGroup = new THREE.Group();
+            const yPos = index * LEVEL_STEP;
+            lvlGroup.position.y = yPos;
+
+            // تحديد نوع كل قطعة من القطع الثمانية حول البرج
+            // 0: فجوة، 1: منصة آمنة، 2: ليزر أحمر، 3: منصة ذهبية دافعة
+            const pattern = new Array(SEGMENT_COUNT).fill(1);
+
+            if (index === 0) {
+                // القاعدة الأولى آمنة بالكامل للبداية السلسة
+                pattern.fill(1);
+            } else {
+                // فجوة واحدة أو اثنتان للعبور
+                const gapStart = Math.floor(Math.random() * SEGMENT_COUNT);
+                pattern[gapStart] = 0;
+                if (index < 12 || Math.random() < 0.55) {
+                    pattern[(gapStart + 1) % SEGMENT_COUNT] = 0;
+                }
+
+                // إضافة عوائق حمراء مع التقدم في الارتفاع
+                const hazardCount = index < 4 ? 0 : Math.min(3, 1 + Math.floor(index / 14));
+                for (let h = 0; h < hazardCount; h++) {
+                    const idx = Math.floor(Math.random() * SEGMENT_COUNT);
+                    if (pattern[idx] === 1) {
+                        pattern[idx] = 2;
+                    }
+                }
+
+                // التأكد من بقاء منصتين آمنتين على الأقل
+                if (!pattern.includes(1)) {
+                    pattern[(gapStart + 3) % SEGMENT_COUNT] = 1;
+                }
+
+                // فرصة لوضع منصة قفز ذهبية فائقة
+                if (index > 2 && Math.random() < 0.22) {
+                    const safeIndices = pattern.map((v, i) => v === 1 ? i : -1).filter(i => i !== -1);
+                    if (safeIndices.length > 0) {
+                        const chosen = safeIndices[Math.floor(Math.random() * safeIndices.length)];
+                        pattern[chosen] = 3;
+                    }
+                }
+            }
+
+            let gemMesh = null;
+            let gemAngle = 0;
+
+            for (let i = 0; i < SEGMENT_COUNT; i++) {
+                const type = pattern[i];
+                if (type === 0) continue;
+
+                const mat = type === 2 ? hazardMat : (type === 3 ? boostMat : safeMat);
+                const seg = new THREE.Mesh(segGeo, mat);
+                seg.rotation.y = i * SEGMENT_ARC;
+                lvlGroup.add(seg);
+
+                // وضع جوهرة طاقة فوق إحدى المنصات الآمنة أحياناً
+                if (index > 1 && type === 1 && !gemMesh && Math.random() < 0.28) {
+                    gemAngle = (i + 0.46) * SEGMENT_ARC;
+                    gemMesh = new THREE.Mesh(gemGeo, gemMat);
+                    gemMesh.position.set(
+                        Math.sin(gemAngle) * PLAYER_ORBIT_RADIUS,
+                        0.72,
+                        Math.cos(gemAngle) * PLAYER_ORBIT_RADIUS
+                    );
+                    lvlGroup.add(gemMesh);
+                }
+            }
+
+            // سرعة دوران ذاتية خفيفة لبعض الطوابق العالية لزيادة الإثارة
+            const spinSpeed = index > 10 && Math.random() < 0.35
+                ? (Math.random() < 0.5 ? 0.55 : -0.55)
+                : 0;
+
+            towerGroup.add(lvlGroup);
+            levels.push({
+                index,
+                y: yPos,
+                group: lvlGroup,
+                pattern,
+                spinSpeed,
+                gemMesh,
+                gemAngle,
+                gemCollected: false,
+                passed: false
+            });
         }
 
         function resetGame() {
-            clearEntities();
+            clearLevels();
             score = 0;
-            distanceScore = 0;
-            speed = 18;
-            spawnTimer = 0.45;
-            currentLane = 1;
-            playerY = 0;
-            playerVy = 0;
-            isGrounded = true;
-            setShield(false);
-            playerGroup.position.set(LANES[currentLane], 0, 2.5);
-            playerGroup.rotation.set(0, 0, 0);
+            maxHeight = 0;
+            combo = 0;
+            updateComboUI();
+
+            playerY = 0.8;
+            playerVy = NORMAL_JUMP;
+            towerRotation = 0;
+            targetRotation = 0;
+            towerGroup.rotation.y = 0;
+            coreMesh.position.y = 40;
+
+            highestGeneratedIndex = 18;
+            for (let i = 0; i <= highestGeneratedIndex; i++) {
+                createLevel(i);
+            }
+
+            playerGroup.position.set(0, playerY, PLAYER_ORBIT_RADIUS);
+            playerGroup.scale.set(1, 1, 1);
+            camera.position.set(0, 4.5, 9.2);
+            camera.lookAt(0, 1.5, 0);
             scoreEl.textContent = '0';
         }
 
@@ -515,111 +608,47 @@
             gameOverOverlay.classList.add('show');
         }
 
-        function spawnWave() {
-            const lanesCopy = [0, 1, 2].sort(() => Math.random() - 0.5);
-            const primaryLane = lanesCopy[0];
-            const roll = Math.random();
-
-            const isTall = roll > 0.45 && speed > 21;
-            const obsMesh = new THREE.Mesh(
-                isTall ? obstacleGeoTall : obstacleGeoLow,
-                obstacleMat
-            );
-            const zSpawn = -75;
-            obsMesh.position.set(LANES[primaryLane], isTall ? 1.05 : 0.45, zSpawn);
-            scene.add(obsMesh);
-            entities.push({
-                type: 'obstacle',
-                lane: primaryLane,
-                height: isTall ? 2.1 : 0.9,
-                mesh: obsMesh,
-                passed: false
-            });
-
-            // أحياناً نضيف عائقاً ثانياً في مسار آخر مع إبقاء مسار آمن واحد على الأقل
-            if (speed > 23 && Math.random() < 0.35) {
-                const secondLane = lanesCopy[1];
-                const obs2 = new THREE.Mesh(obstacleGeoLow, obstacleMat);
-                obs2.position.set(LANES[secondLane], 0.45, zSpawn);
-                scene.add(obs2);
-                entities.push({
-                    type: 'obstacle',
-                    lane: secondLane,
-                    height: 0.9,
-                    mesh: obs2,
-                    passed: false
-                });
-            }
-
-            // إضافة مكافأة أو درع في أحد المسارات المتبقية
-            const rewardLane = lanesCopy[lanesCopy.length - 1];
-            const giveShield = !hasShield && Math.random() < 0.16;
-            const rewardMesh = new THREE.Mesh(
-                giveShield ? shieldItemGeo : coinGeo,
-                giveShield ? shieldItemMat : coinMat
-            );
-            rewardMesh.position.set(LANES[rewardLane], 0.9, zSpawn - 3);
-            scene.add(rewardMesh);
-            entities.push({
-                type: giveShield ? 'shield' : 'coin',
-                lane: rewardLane,
-                mesh: rewardMesh,
-                collected: false
-            });
+        // حساب نوع القطعة الموجودة مباشرة تحت اللاعب عند زاوية Z+
+        function getSegmentAtPlayer(lvl) {
+            const totalRot = towerRotation + lvl.group.rotation.y;
+            let localAngle = (-totalRot) % (Math.PI * 2);
+            if (localAngle < 0) localAngle += Math.PI * 2;
+            const segIndex = Math.floor(localAngle / SEGMENT_ARC) % SEGMENT_COUNT;
+            return lvl.pattern[segIndex];
         }
 
-        function moveLane(delta) {
-            if (gameState !== 'playing') return;
-            const next = Math.max(0, Math.min(2, currentLane + delta));
-            currentLane = next;
-        }
-
-        function jumpPlayer() {
-            if (gameState !== 'playing') return;
-            if (isGrounded) {
-                playerVy = JUMP_VELOCITY;
-                isGrounded = false;
-                playSound('jump');
-            }
-        }
-
-        // تحكم اللمس السلس للهاتف (سحب للأجناب + نقرة للقفز)
-        let touchStartX = 0;
-        let touchStartY = 0;
-        let touchMoved = false;
+        // تحكم السحب باللمس والفأرة لتدوير البرج بسلاسة
+        let isDragging = false;
+        let lastPointerX = 0;
 
         canvas.addEventListener('pointerdown', (e) => {
             if (gameState !== 'playing') return;
-            touchStartX = e.clientX;
-            touchStartY = e.clientY;
-            touchMoved = false;
+            isDragging = true;
+            lastPointerX = e.clientX;
         }, { passive: true });
 
         canvas.addEventListener('pointermove', (e) => {
-            if (gameState !== 'playing' || touchMoved) return;
-            const dx = e.clientX - touchStartX;
-            const dy = e.clientY - touchStartY;
-            if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) {
-                moveLane(dx > 0 ? 1 : -1);
-                touchMoved = true;
-            }
+            if (!isDragging || gameState !== 'playing') return;
+            const dx = e.clientX - lastPointerX;
+            lastPointerX = e.clientX;
+            const sensitivity = 0.0085;
+            targetRotation += dx * sensitivity;
         }, { passive: true });
 
-        canvas.addEventListener('pointerup', (e) => {
-            if (gameState !== 'playing') return;
-            const dx = e.clientX - touchStartX;
-            const dy = e.clientY - touchStartY;
-            if (!touchMoved && Math.hypot(dx, dy) < 18) {
-                jumpPlayer();
-            }
+        window.addEventListener('pointerup', () => {
+            isDragging = false;
         }, { passive: true });
 
-        // دعم لوحة المفاتيح للتجربة على الكمبيوتر أيضاً
+        // دعم الأسهم على لوحة المفاتيح
+        const keys = { left: false, right: false };
         window.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLane(-1);
-            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveLane(1);
-            else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') jumpPlayer();
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
             else if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') togglePause();
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
         });
 
         function togglePause() {
@@ -650,6 +679,10 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
+        // بناء مشهد الخلفية الابتدائي
+        resetGame();
+        gameState = 'menu';
+
         let lastTime = performance.now();
 
         function animate(now) {
@@ -658,101 +691,113 @@
             lastTime = now;
 
             if (gameState === 'playing') {
-                speed = Math.min(36, 18 + score * 0.012);
-                distanceScore += speed * dt * 2.2;
-                score = Math.floor(distanceScore);
-                scoreEl.textContent = score;
+                if (keys.left) targetRotation -= 3.2 * dt;
+                if (keys.right) targetRotation += 3.2 * dt;
 
-                // حركة أفقية سلسة نحو المسار المختار
-                const targetX = LANES[currentLane];
-                const diffX = targetX - playerGroup.position.x;
-                playerGroup.position.x += diffX * Math.min(1, dt * 16);
-                playerGroup.rotation.z = -diffX * 0.14;
+                // استيفاء ناعم لدوران البرج
+                towerRotation += (targetRotation - towerRotation) * Math.min(1, dt * 22);
+                towerGroup.rotation.y = towerRotation;
 
-                // القفز والجاذبية
-                if (!isGrounded) {
-                    playerY += playerVy * dt;
-                    playerVy -= GRAVITY * dt;
-                    if (playerY <= 0) {
-                        playerY = 0;
-                        playerVy = 0;
-                        isGrounded = true;
+                const prevY = playerY;
+                playerY += playerVy * dt;
+                playerVy -= GRAVITY * dt;
+
+                // تأثير انضغاط وتمدد مرن للكرة حسب السرعة
+                const stretch = Math.max(0.84, Math.min(1.22, 1 + Math.abs(playerVy) * 0.01));
+                playerGroup.scale.set(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch));
+                ringMesh.rotation.z += dt * 3;
+
+                // تحديث الطوابق والتحقق من التصادم والالتقاط
+                for (let i = levels.length - 1; i >= 0; i--) {
+                    const lvl = levels[i];
+                    if (lvl.spinSpeed !== 0) {
+                        lvl.group.rotation.y += lvl.spinSpeed * dt;
+                    }
+
+                    // التحقق من التقاط الجوهرة
+                    if (lvl.gemMesh && !lvl.gemCollected) {
+                        lvl.gemMesh.rotation.y += dt * 3.5;
+                        const worldAngle = towerRotation + lvl.group.rotation.y + lvl.gemAngle;
+                        const gx = Math.sin(worldAngle) * PLAYER_ORBIT_RADIUS;
+                        const gz = Math.cos(worldAngle) * PLAYER_ORBIT_RADIUS;
+                        const gy = lvl.y + 0.72;
+
+                        const dist = Math.hypot(gx, gy - playerY, gz - PLAYER_ORBIT_RADIUS);
+                        if (dist < 0.78) {
+                            lvl.gemCollected = true;
+                            lvl.gemMesh.visible = false;
+                            score += 15;
+                            scoreEl.textContent = score;
+                            playSound('gem');
+                        }
+                    }
+
+                    // احتساب نقاط التجاوز عند الصعود فوق الطابق
+                    if (!lvl.passed && playerY > lvl.y + 0.5 && lvl.index > 0) {
+                        lvl.passed = true;
+                        combo++;
+                        updateComboUI();
+                        score += 5 * Math.min(5, combo);
+                        scoreEl.textContent = score;
+                    }
+
+                    // التحقق من الهبوط على سطح المنصة أثناء السقوط فقط
+                    const surfaceY = lvl.y + 0.52;
+                    if (playerVy < 0 && prevY >= surfaceY && playerY <= surfaceY) {
+                        const segType = getSegmentAtPlayer(lvl);
+                        if (segType === 1) {
+                            playerY = surfaceY;
+                            playerVy = NORMAL_JUMP;
+                            combo = 0;
+                            updateComboUI();
+                            playSound('bounce', 0);
+                        } else if (segType === 3) {
+                            playerY = surfaceY;
+                            playerVy = BOOST_JUMP;
+                            combo += 2;
+                            updateComboUI();
+                            score += 20;
+                            scoreEl.textContent = score;
+                            playSound('boost');
+                        } else if (segType === 2) {
+                            triggerGameOver();
+                            break;
+                        }
+                    }
+
+                    // حذف الطوابق البعيدة جداً في الأسفل لتوفير الذاكرة
+                    if (lvl.y < maxHeight - 16) {
+                        towerGroup.remove(lvl.group);
+                        levels.splice(i, 1);
                     }
                 }
+
+                // تحديث أعلى ارتفاع وصل إليه اللاعب وتوليد طوابق جديدة
+                if (playerY > maxHeight) {
+                    maxHeight = playerY;
+                    coreMesh.position.y = maxHeight + 35;
+                }
+
+                while (highestGeneratedIndex * LEVEL_STEP < maxHeight + 28) {
+                    highestGeneratedIndex++;
+                    createLevel(highestGeneratedIndex);
+                }
+
+                // السقوط تحت الشاشة يُنهي الجولة
+                if (playerY < maxHeight - 7.5) {
+                    triggerGameOver();
+                }
+
                 playerGroup.position.y = playerY;
 
-                if (hasShield) {
-                    shieldMesh.rotation.y += dt * 2.5;
-                }
+                // كاميرا تتبع الصعود بنعومة مع ثبات بصري مريح
+                const targetCamY = maxHeight + 3.4;
+                camera.position.y += (targetCamY - camera.position.y) * Math.min(1, dt * 7);
+                camera.lookAt(0, camera.position.y - 2.6, 0);
 
-                // تحريك العواميد الجانبية
-                for (const post of sidePosts) {
-                    post.position.z += speed * dt;
-                    if (post.position.z > 12) {
-                        post.position.z -= 108;
-                    }
-                }
-
-                // توليد موجات جديدة
-                spawnTimer -= dt;
-                if (spawnTimer <= 0) {
-                    spawnWave();
-                    const interval = Math.max(0.58, 1.18 - (speed - 18) * 0.025);
-                    spawnTimer = interval;
-                }
-
-                // تحديث العناصر والتحقق من التصادم
-                const playerZ = playerGroup.position.z;
-                const playerX = playerGroup.position.x;
-
-                for (let i = entities.length - 1; i >= 0; i--) {
-                    const ent = entities[i];
-                    ent.mesh.position.z += speed * dt;
-
-                    if (ent.type === 'coin' || ent.type === 'shield') {
-                        ent.mesh.rotation.y += dt * 3;
-                    }
-
-                    const dz = Math.abs(ent.mesh.position.z - playerZ);
-                    const dx = Math.abs(ent.mesh.position.x - playerX);
-
-                    if (ent.type === 'obstacle') {
-                        if (dz < 1.05 && dx < 1.15 && playerY < ent.height - 0.15) {
-                            if (hasShield) {
-                                setShield(false);
-                                playSound('shield');
-                                scene.remove(ent.mesh);
-                                entities.splice(i, 1);
-                                continue;
-                            } else {
-                                triggerGameOver();
-                                break;
-                            }
-                        }
-                    } else if (!ent.collected && dz < 1.15 && dx < 1.25 && playerY < 1.9) {
-                        ent.collected = true;
-                        if (ent.type === 'coin') {
-                            distanceScore += 25;
-                            score = Math.floor(distanceScore);
-                            scoreEl.textContent = score;
-                            playSound('coin');
-                        } else if (ent.type === 'shield') {
-                            setShield(true);
-                            playSound('shield');
-                        }
-                        scene.remove(ent.mesh);
-                        entities.splice(i, 1);
-                        continue;
-                    }
-
-                    if (ent.mesh.position.z > 12) {
-                        scene.remove(ent.mesh);
-                        entities.splice(i, 1);
-                    }
-                }
             } else if (gameState === 'menu') {
-                playerGroup.position.y = Math.sin(now * 0.004) * 0.15;
-                playerGroup.rotation.y = Math.sin(now * 0.0015) * 0.08;
+                towerGroup.rotation.y += dt * 0.45;
+                playerGroup.position.y = 1.2 + Math.abs(Math.sin(now * 0.004)) * 1.1;
             }
 
             renderer.render(scene, camera);
