@@ -3,18 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>قفزة المدار 3D — النسخة المطورة</title>
+    <title>قفزة المدار 3D — نمط الكرتون</title>
     <style>
         :root {
-            --bg: #060913;
-            --card: rgba(15, 23, 42, 0.86);
-            --cyan: #00f3ff;
-            --pink: #ff2a6d;
-            --gold: #ffd000;
-            --purple: #a855f7;
-            --green: #22c55e;
-            --text: #f8fafc;
-            --muted: #94a3b8;
+            --bg: #161b33;
+            --ink: #0f172a;
+            --card: #fffdf7;
+            --cyan: #00d2ff;
+            --pink: #ff3366;
+            --gold: #ffbe0b;
+            --purple: #9b5de5;
+            --green: #06d6a0;
+            --text: #0f172a;
+            --muted: #475569;
         }
 
         * {
@@ -68,47 +69,35 @@
 
         .pill {
             background: var(--card);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            backdrop-filter: blur(8px);
-            padding: 6px 12px;
+            color: var(--ink);
+            border: 3px solid var(--ink);
+            box-shadow: 0 3px 0 var(--ink);
+            padding: 5px 11px;
             border-radius: 999px;
-            font-weight: 800;
-            font-size: 0.9rem;
+            font-weight: 900;
+            font-size: 0.86rem;
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
         }
 
-        .pill.score span { color: var(--cyan); }
-        .pill.best span { color: var(--gold); }
+        .pill.score span { color: #0284c7; }
+        .pill.best span { color: #d97706; }
+        .pill.gems span { color: #7e22ce; }
+
         .pill.combo {
-            color: var(--purple);
-            border-color: rgba(168, 85, 247, 0.45);
+            background: #f3e8ff;
+            color: #6b21a8;
             display: none;
         }
         .pill.combo.active { display: flex; }
 
         .pill.shield {
-            color: var(--green);
-            border-color: rgba(34, 197, 94, 0.45);
+            background: #dcfce7;
+            color: #166534;
             display: none;
         }
         .pill.shield.active { display: flex; }
-
-        .theme-tag {
-            position: fixed;
-            top: calc(max(12px, env(safe-area-inset-top)) + 44px);
-            right: 14px;
-            background: rgba(15, 23, 42, 0.65);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: var(--muted);
-            pointer-events: none;
-            z-index: 10;
-        }
 
         .controls-top {
             display: flex;
@@ -120,28 +109,34 @@
             width: 38px;
             height: 38px;
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            border: 3px solid var(--ink);
+            box-shadow: 0 3px 0 var(--ink);
             background: var(--card);
-            color: var(--text);
-            font-size: 1rem;
-            font-weight: 800;
+            color: var(--ink);
+            font-size: 0.95rem;
+            font-weight: 900;
             display: grid;
             place-items: center;
             cursor: pointer;
         }
-        .icon-btn:active { transform: scale(0.94); }
+        .icon-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 var(--ink);
+        }
 
         .hint-bar {
             position: fixed;
             bottom: max(14px, env(safe-area-inset-bottom));
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(15, 23, 42, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--card);
+            color: var(--ink);
+            border: 3px solid var(--ink);
+            box-shadow: 0 3px 0 var(--ink);
             padding: 6px 14px;
             border-radius: 999px;
             font-size: 0.78rem;
-            color: var(--muted);
+            font-weight: 800;
             pointer-events: none;
             z-index: 10;
             white-space: nowrap;
@@ -150,84 +145,193 @@
         .overlay {
             position: fixed;
             inset: 0;
-            background: rgba(6, 9, 19, 0.84);
-            backdrop-filter: blur(8px);
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 18px;
             z-index: 20;
         }
-        .overlay.show { display: flex; }
+        .overlay.show {
+            display: flex;
+            animation: popIn 0.24s cubic-bezier(0.22, 1.35, 0.36, 1);
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.88); }
+            100% { opacity: 1; transform: scale(1); }
+        }
 
         .card {
             width: 100%;
-            max-width: 380px;
-            background: #111827;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 22px;
-            padding: 24px 20px;
+            max-width: 390px;
+            background: var(--card);
+            color: var(--ink);
+            border: 4px solid var(--ink);
+            border-radius: 26px;
+            padding: 22px 18px;
             text-align: center;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+            box-shadow: 0 8px 0 var(--ink);
+        }
+
+        .badge-top {
+            display: inline-block;
+            background: var(--gold);
+            color: var(--ink);
+            border: 2.5px solid var(--ink);
+            border-radius: 999px;
+            padding: 3px 12px;
+            font-size: 0.76rem;
+            font-weight: 900;
+            margin-bottom: 8px;
         }
 
         .card h1 {
-            font-size: 1.7rem;
+            font-size: 1.75rem;
             font-weight: 900;
-            margin-bottom: 8px;
-            color: var(--cyan);
+            margin-bottom: 6px;
+            color: var(--ink);
         }
 
         .card p {
             color: var(--muted);
-            font-size: 0.92rem;
-            line-height: 1.6;
-            margin-bottom: 18px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            line-height: 1.55;
+            margin-bottom: 14px;
         }
 
         .features {
             text-align: right;
-            background: rgba(255, 255, 255, 0.04);
-            border-radius: 14px;
-            padding: 12px 14px;
-            margin-bottom: 18px;
-            font-size: 0.85rem;
-            line-height: 1.85;
-            color: #e2e8f0;
+            background: #f1f5f9;
+            border: 2.5px solid var(--ink);
+            border-radius: 16px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            line-height: 1.8;
+            color: var(--ink);
         }
 
         .primary-btn {
             width: 100%;
             padding: 13px 16px;
-            border: none;
-            border-radius: 14px;
+            border: 3px solid var(--ink);
+            border-radius: 16px;
             background: var(--cyan);
-            color: #041018;
+            color: var(--ink);
             font-size: 1.05rem;
             font-weight: 900;
             cursor: pointer;
+            box-shadow: 0 4px 0 var(--ink);
         }
-        .primary-btn:active { transform: scale(0.98); }
+        .primary-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 var(--ink);
+        }
 
         .secondary-btn {
             width: 100%;
             margin-top: 10px;
             padding: 11px 16px;
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 14px;
-            background: transparent;
-            color: var(--text);
-            font-size: 0.95rem;
-            font-weight: 800;
+            border: 3px solid var(--ink);
+            border-radius: 16px;
+            background: var(--gold);
+            color: var(--ink);
+            font-size: 0.96rem;
+            font-weight: 900;
             cursor: pointer;
+            box-shadow: 0 4px 0 var(--ink);
+        }
+        .secondary-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 var(--ink);
+        }
+
+        .ghost-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px 16px;
+            border: 3px solid var(--ink);
+            border-radius: 16px;
+            background: #e2e8f0;
+            color: var(--ink);
+            font-size: 0.92rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--ink);
+        }
+        .ghost-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 var(--ink);
         }
 
         .final-score {
-            font-size: 2rem;
+            font-size: 2.1rem;
             font-weight: 900;
-            color: var(--gold);
+            color: #d97706;
             margin: 6px 0 14px;
         }
+
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+            max-height: 52vh;
+            overflow-y: auto;
+            padding: 2px;
+        }
+
+        .skin-item {
+            background: #f8fafc;
+            border: 3px solid var(--ink);
+            border-radius: 16px;
+            padding: 10px 8px;
+            box-shadow: 0 3px 0 var(--ink);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .skin-item.selected {
+            background: #fef9c3;
+            border-color: #d97706;
+        }
+        .skin-item:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 var(--ink);
+        }
+
+        .swatch {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 3px solid var(--ink);
+            box-shadow: inset -4px -4px 0 rgba(0, 0, 0, 0.22), inset 3px 3px 0 rgba(255, 255, 255, 0.55);
+        }
+
+        .skin-name {
+            font-size: 0.84rem;
+            font-weight: 900;
+            color: var(--ink);
+        }
+
+        .skin-status {
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 2px solid var(--ink);
+            background: #e2e8f0;
+            color: var(--ink);
+        }
+        .skin-status.owned { background: #bbf7d0; }
+        .skin-status.active { background: var(--cyan); }
+        .skin-status.locked { background: #fde68a; }
     </style>
 </head>
 <body>
@@ -237,108 +341,130 @@
         <div class="stats-group">
             <div class="pill score">الارتفاع: <span id="scoreVal">0</span></div>
             <div class="pill best">الأعلى: <span id="bestVal">0</span></div>
+            <div class="pill gems">البلورات: <span id="gemsVal">0</span></div>
             <div class="pill combo" id="comboBadge">تتابع ×<span id="comboVal">2</span></div>
-            <div class="pill shield" id="shieldBadge">درع طاقة</div>
+            <div class="pill shield" id="shieldBadge">درع</div>
         </div>
         <div class="controls-top">
+            <button class="icon-btn" id="shopTopBtn" title="متجر التلوين">🎨</button>
             <button class="icon-btn" id="pauseBtn" title="إيقاف مؤقت">❚❚</button>
             <button class="icon-btn" id="soundBtn" title="الصوت">🔊</button>
         </div>
     </div>
 
-    <div class="theme-tag" id="themeTag">قطاع السيان</div>
-    <div class="hint-bar">اسحب لتدوير البرج • اجمع الدروع والبلورات • تحوّل لوني كل 120 نقطة</div>
+    <div class="hint-bar">اسحب لتدوير البرج الكرتوني • اجمع البلورات لتلوين كرتك</div>
 
+    <!-- الصفحة الرئيسية -->
     <div class="overlay show" id="startOverlay">
         <div class="card">
-            <h1>قفزة المدار 3D</h1>
-            <p>إصدار مطوّر برسومات نيون متحركة، دروع طاقة، وتبدّل ألوان ديناميكي أثناء الصعود.</p>
+            <div class="badge-top">إصدار الكرتون 3D</div>
+            <h1>قفزة المدار</h1>
+            <p>اقفز حول البرج الملوّن بأسلوب كرتوني مرح، وافتح ألواناً جديدة لكرتك.</p>
             <div class="features">
-                • <strong>منصات زرقاء:</strong> قفزة منتظمة وثابتة.<br>
-                • <strong>منصات ذهبية:</strong> دفع فائق للأعلى + شرارات مضاعفة.<br>
-                • <strong>كرات الدرع الخضراء:</strong> تحميك من ضربة ليزر واحدة.<br>
-                • <strong>بلورات الطاقة:</strong> نقاط إضافية وتأثير انفجار بصري.<br>
-                • <strong>تبدّل الثيمات:</strong> يتغير جو الإضاءة كلما ارتفعت.
+                • <strong>منصات زرقاء:</strong> قفزة منتظمة وممتعة.<br>
+                • <strong>منصات ذهبية:</strong> قفزة عالية + شرارات ملونة.<br>
+                • <strong>مناطق حمراء:</strong> احذرها أو استخدم الدرع الأخضر.<br>
+                • <strong>البلورات البنفسجية:</strong> عملة متجر تلوين الكرات.
             </div>
-            <button class="primary-btn" id="startBtn">ابدأ الصعود</button>
+            <button class="primary-btn" id="startBtn">انطلق للعب</button>
+            <button class="secondary-btn" id="openShopBtn">متجر تلوين الكرات 🎨</button>
         </div>
     </div>
 
+    <!-- متجر تلوين الكرات -->
+    <div class="overlay" id="shopOverlay">
+        <div class="card">
+            <div class="badge-top">بلوراتك: <span id="shopGemsVal">0</span></div>
+            <h1>متجر تلوين الكرات</h1>
+            <p>اختر لون كرتك الكرتونية أو افتح ألواناً جديدة بالبلورات:</p>
+            <div class="shop-grid" id="shopGrid"></div>
+            <button class="primary-btn" id="closeShopBtn">رجوع</button>
+        </div>
+    </div>
+
+    <!-- الإيقاف المؤقت -->
     <div class="overlay" id="pauseOverlay">
         <div class="card">
             <h1>اللعبة متوقفة</h1>
-            <p>المدار بانتظار عودتك.</p>
+            <p>يمكنك إكمال اللعب أو تغيير لون الكرة.</p>
             <button class="primary-btn" id="resumeBtn">استئناف</button>
-            <button class="secondary-btn" id="restartFromPauseBtn">إعادة من البداية</button>
+            <button class="secondary-btn" id="shopFromPauseBtn">متجر الألوان 🎨</button>
+            <button class="ghost-btn" id="restartFromPauseBtn">إعادة من البداية</button>
         </div>
     </div>
 
+    <!-- نهاية المحاولة -->
     <div class="overlay" id="gameOverOverlay">
         <div class="card">
-            <h1 style="color: var(--pink);">سقطت من المدار</h1>
-            <p>الارتفاع الذي وصلت إليه:</p>
+            <h1 style="color: var(--pink);">انتهت القفزة!</h1>
+            <p>الارتفاع الذي حققته:</p>
             <div class="final-score" id="finalScoreVal">0</div>
             <button class="primary-btn" id="restartBtn">العب مرة أخرى</button>
+            <button class="secondary-btn" id="shopFromOverBtn">متجر تلوين الكرات 🎨</button>
         </div>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
-        const STORAGE_KEY = 'orbit_jump_3d_v2_best';
+        const BEST_KEY = 'toon_orbit_best_v1';
+        const GEMS_KEY = 'toon_orbit_gems_v1';
+        const OWNED_KEY = 'toon_orbit_owned_skins_v1';
+        const SELECTED_KEY = 'toon_orbit_selected_skin_v1';
+
         const TOWER_RADIUS = 1.65;
         const PLAYER_ORBIT_RADIUS = 2.45;
         const LEVEL_STEP = 2.35;
         const SEGMENT_COUNT = 8;
         const SEGMENT_ARC = (Math.PI * 2) / SEGMENT_COUNT;
 
-        const THEMES = [
-            {
-                name: 'قطاع السيان',
-                bg: 0x060913,
-                accent: 0x00f3ff,
-                platform: 0x0284c7,
-                platformEmissive: 0x0369a1,
-                star: 0x67e8f9
-            },
-            {
-                name: 'سديم الأرجوان',
-                bg: 0x0b0616,
-                accent: 0xc084fc,
-                platform: 0x7e22ce,
-                platformEmissive: 0x581c87,
-                star: 0xe9d5ff
-            },
-            {
-                name: 'أفق الزمرد',
-                bg: 0x051110,
-                accent: 0x34d399,
-                platform: 0x047857,
-                platformEmissive: 0x065f46,
-                star: 0xa7f3d0
-            }
+        const BALL_SKINS = [
+            { id: 'sky', name: 'أزرق سماوي', cost: 0, hex: '#00d2ff', threeHex: 0x00d2ff, emissive: 0x0369a1 },
+            { id: 'sunny', name: 'أصفر شمس', cost: 25, hex: '#ffbe0b', threeHex: 0xffbe0b, emissive: 0xb45309 },
+            { id: 'berry', name: 'وردي توتي', cost: 50, hex: '#ff3366', threeHex: 0xff3366, emissive: 0x9f1239 },
+            { id: 'mint', name: 'أخضر نعناع', cost: 80, hex: '#06d6a0', threeHex: 0x06d6a0, emissive: 0x047857 },
+            { id: 'grape', name: 'بنفسجي مرح', cost: 120, hex: '#9b5de5', threeHex: 0x9b5de5, emissive: 0x5b21b6 },
+            { id: 'tangerine', name: 'برتقالي حلو', cost: 160, hex: '#fb5607', threeHex: 0xfb5607, emissive: 0x9a3412 }
         ];
 
         const canvas = document.getElementById('gameCanvas');
         const scoreEl = document.getElementById('scoreVal');
         const bestEl = document.getElementById('bestVal');
+        const gemsEl = document.getElementById('gemsVal');
+        const shopGemsEl = document.getElementById('shopGemsVal');
         const comboBadge = document.getElementById('comboBadge');
         const comboValEl = document.getElementById('comboVal');
         const shieldBadge = document.getElementById('shieldBadge');
-        const themeTagEl = document.getElementById('themeTag');
         const finalScoreEl = document.getElementById('finalScoreVal');
+        const shopGridEl = document.getElementById('shopGrid');
 
         const startOverlay = document.getElementById('startOverlay');
+        const shopOverlay = document.getElementById('shopOverlay');
         const pauseOverlay = document.getElementById('pauseOverlay');
         const gameOverOverlay = document.getElementById('gameOverOverlay');
 
-        let bestScore = Number(localStorage.getItem(STORAGE_KEY) || 0);
-        bestEl.textContent = bestScore;
+        let bestScore = Number(localStorage.getItem(BEST_KEY) || 0);
+        let gems = Number(localStorage.getItem(GEMS_KEY) || 0);
+        let ownedSkins = JSON.parse(localStorage.getItem(OWNED_KEY) || '["sky"]');
+        let selectedSkinId = localStorage.getItem(SELECTED_KEY) || 'sky';
 
-        // نظام الصوت المدمج
+        if (!ownedSkins.includes('sky')) ownedSkins.push('sky');
+        if (!ownedSkins.includes(selectedSkinId)) selectedSkinId = 'sky';
+
+        function saveProgress() {
+            localStorage.setItem(BEST_KEY, String(bestScore));
+            localStorage.setItem(GEMS_KEY, String(gems));
+            localStorage.setItem(OWNED_KEY, JSON.stringify(ownedSkins));
+            localStorage.setItem(SELECTED_KEY, selectedSkinId);
+            bestEl.textContent = bestScore;
+            gemsEl.textContent = gems;
+            shopGemsEl.textContent = gems;
+        }
+
+        // مؤثرات صوتية مرحة
         let soundEnabled = true;
         let audioCtx = null;
 
-        function playSound(type, pitchBoost = 0) {
+        function playSound(type) {
             if (!soundEnabled) return;
             try {
                 if (!audioCtx) {
@@ -353,53 +479,52 @@
 
                 if (type === 'bounce') {
                     osc.type = 'sine';
-                    const base = 300 + Math.min(350, pitchBoost * 35);
-                    osc.frequency.setValueAtTime(base, now);
-                    osc.frequency.exponentialRampToValueAtTime(base * 1.8, now + 0.13);
+                    osc.frequency.setValueAtTime(340, now);
+                    osc.frequency.exponentialRampToValueAtTime(640, now + 0.12);
                     gain.gain.setValueAtTime(0.09, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
                     osc.connect(gain); gain.connect(audioCtx.destination);
-                    osc.start(now); osc.stop(now + 0.14);
+                    osc.start(now); osc.stop(now + 0.13);
                 } else if (type === 'boost') {
                     osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(520, now);
-                    osc.frequency.exponentialRampToValueAtTime(1240, now + 0.22);
+                    osc.frequency.setValueAtTime(480, now);
+                    osc.frequency.exponentialRampToValueAtTime(1150, now + 0.22);
                     gain.gain.setValueAtTime(0.11, now);
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
                     osc.connect(gain); gain.connect(audioCtx.destination);
                     osc.start(now); osc.stop(now + 0.23);
                 } else if (type === 'gem') {
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(880, now);
-                    osc.frequency.exponentialRampToValueAtTime(1320, now + 0.1);
-                    gain.gain.setValueAtTime(0.08, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+                    osc.frequency.setValueAtTime(820, now);
+                    osc.frequency.exponentialRampToValueAtTime(1350, now + 0.11);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
                     osc.connect(gain); gain.connect(audioCtx.destination);
-                    osc.start(now); osc.stop(now + 0.11);
-                } else if (type === 'shield') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(440, now);
-                    osc.frequency.exponentialRampToValueAtTime(920, now + 0.2);
-                    gain.gain.setValueAtTime(0.1, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+                    osc.start(now); osc.stop(now + 0.12);
+                } else if (type === 'intro') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(260, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.28);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
                     osc.connect(gain); gain.connect(audioCtx.destination);
-                    osc.start(now); osc.stop(now + 0.21);
+                    osc.start(now); osc.stop(now + 0.3);
                 } else if (type === 'hit') {
                     osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(180, now);
-                    osc.frequency.exponentialRampToValueAtTime(50, now + 0.3);
-                    gain.gain.setValueAtTime(0.14, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                    osc.frequency.setValueAtTime(190, now);
+                    osc.frequency.exponentialRampToValueAtTime(55, now + 0.28);
+                    gain.gain.setValueAtTime(0.13, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
                     osc.connect(gain); gain.connect(audioCtx.destination);
-                    osc.start(now); osc.stop(now + 0.32);
+                    osc.start(now); osc.stop(now + 0.3);
                 }
             } catch (_) {}
         }
 
-        // إعداد مشهد Three.js
+        // إعداد مشهد Three.js بأسلوب كرتوني زاهٍ
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(THEMES[0].bg);
-        scene.fog = new THREE.FogExp2(THEMES[0].bg, 0.024);
+        scene.background = new THREE.Color(0x1d264d);
+        scene.fog = new THREE.FogExp2(0x1d264d, 0.02);
 
         const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 110);
         camera.position.set(0, 4.5, 9.2);
@@ -412,62 +537,52 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(window.innerWidth, window.innerHeight);
 
-        const hemiLight = new THREE.HemisphereLight(0xbef2ff, 0x0f172a, 1.25);
+        // إضاءة كرتونية مشرقة (Toon Shading)
+        const hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x312e81, 1.35);
         scene.add(hemiLight);
 
-        const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
-        dirLight.position.set(6, 14, 8);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.05);
+        dirLight.position.set(6, 15, 9);
         scene.add(dirLight);
 
-        // نجوم الفضاء المحيطة (تتحرك مع الصعود)
-        const starCount = 140;
-        const starPositions = new Float32Array(starCount * 3);
-        for (let i = 0; i < starCount; i++) {
-            const angle = Math.random() * Math.PI * 2;
-            const radius = 8 + Math.random() * 16;
-            starPositions[i * 3] = Math.cos(angle) * radius;
-            starPositions[i * 3 + 1] = (Math.random() - 0.3) * 45;
-            starPositions[i * 3 + 2] = Math.sin(angle) * radius;
-        }
-        const starGeo = new THREE.BufferGeometry();
-        starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-        const starMat = new THREE.PointsMaterial({
-            color: THEMES[0].star,
-            size: 0.16,
-            transparent: true,
-            opacity: 0.75
-        });
-        const starsMesh = new THREE.Points(starGeo, starMat);
-        scene.add(starsMesh);
+        // سحب كرتونية ثلاثية الأبعاد تسبح حول البرج
+        const cloudGroup = new THREE.Group();
+        const cloudMat = new THREE.MeshToonMaterial({ color: 0xf8fafc });
+        const puffGeo = new THREE.SphereGeometry(0.55, 12, 12);
+        const cloudClusters = [];
 
-        // مجموعة البرج القابلة للتدوير
+        for (let i = 0; i < 12; i++) {
+            const c = new THREE.Group();
+            const p1 = new THREE.Mesh(puffGeo, cloudMat);
+            const p2 = new THREE.Mesh(puffGeo, cloudMat);
+            p2.position.set(0.45, -0.1, 0);
+            p2.scale.setScalar(0.78);
+            const p3 = new THREE.Mesh(puffGeo, cloudMat);
+            p3.position.set(-0.45, -0.12, 0);
+            p3.scale.setScalar(0.72);
+            c.add(p1, p2, p3);
+
+            const angle = (i / 12) * Math.PI * 2;
+            const radius = 8.5 + (i % 3) * 2.5;
+            c.position.set(Math.cos(angle) * radius, (i - 3) * 4.5, Math.sin(angle) * radius - 4);
+            c.rotation.y = -angle;
+            cloudGroup.add(c);
+            cloudClusters.push(c);
+        }
+        scene.add(cloudGroup);
+
+        // مجموعة البرج الكرتوني
         const towerGroup = new THREE.Group();
         scene.add(towerGroup);
 
-        const coreGeo = new THREE.CylinderGeometry(TOWER_RADIUS, TOWER_RADIUS, 160, 24);
-        const coreMat = new THREE.MeshStandardMaterial({
-            color: 0x0f172a,
-            roughness: 0.35,
-            metalness: 0.4
-        });
+        const coreGeo = new THREE.CylinderGeometry(TOWER_RADIUS, TOWER_RADIUS, 160, 20);
+        const coreMat = new THREE.MeshToonMaterial({ color: 0x334155 });
         const coreMesh = new THREE.Mesh(coreGeo, coreMat);
         towerGroup.add(coreMesh);
 
-        // حلقات طاقة دورية حول البرج لإثراء الشكل البصري
-        const accentRingGeo = new THREE.TorusGeometry(TOWER_RADIUS + 0.05, 0.035, 8, 32);
-        const accentRingMat = new THREE.MeshBasicMaterial({ color: THEMES[0].accent });
-        const accentRings = [];
-        for (let i = 0; i < 6; i++) {
-            const ring = new THREE.Mesh(accentRingGeo, accentRingMat);
-            ring.rotation.x = Math.PI / 2;
-            ring.position.y = i * 9;
-            towerGroup.add(ring);
-            accentRings.push(ring);
-        }
-
-        // خطوط نيون عمودية على البرج
-        const stripeGeo = new THREE.BoxGeometry(0.07, 160, 0.07);
-        const stripeMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+        // خطوط طولية بارزة على البرج
+        const stripeGeo = new THREE.BoxGeometry(0.09, 160, 0.09);
+        const stripeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
         for (let i = 0; i < SEGMENT_COUNT; i++) {
             const angle = i * SEGMENT_ARC;
             const stripe = new THREE.Mesh(stripeGeo, stripeMat);
@@ -480,55 +595,55 @@
             towerGroup.add(stripe);
         }
 
-        // كرة اللاعب + حلقة مدارية + درع حماية
+        // كرة اللاعب الكرتونية مع إطار داكن (BackSide Outline) وعيون كرتونية لطيفة
         const playerGroup = new THREE.Group();
-        const ballMat = new THREE.MeshStandardMaterial({
-            color: THEMES[0].accent,
-            emissive: 0x005f73,
-            roughness: 0.15,
-            metalness: 0.25
-        });
-        const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 20), ballMat);
+        const activeSkin = BALL_SKINS.find(s => s.id === selectedSkinId) || BALL_SKINS[0];
 
-        const ringMat = new THREE.MeshBasicMaterial({ color: THEMES[0].accent });
-        const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 10, 24), ringMat);
-        ringMesh.rotation.x = Math.PI / 2;
+        const ballMat = new THREE.MeshToonMaterial({
+            color: activeSkin.threeHex,
+            emissive: activeSkin.emissive,
+            emissiveIntensity: 0.25
+        });
+        const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(0.38, 22, 22), ballMat);
+
+        const outlineMat = new THREE.MeshBasicMaterial({
+            color: 0x0f172a,
+            side: THREE.BackSide
+        });
+        const ballOutline = new THREE.Mesh(new THREE.SphereGeometry(0.425, 20, 20), outlineMat);
+
+        // عينان كرتونيتان مواجهتان للكاميرا
+        const eyeGeo = new THREE.SphereGeometry(0.065, 10, 10);
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+        const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+        leftEye.position.set(-0.12, 0.06, 0.35);
+        const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+        rightEye.position.set(0.12, 0.06, 0.35);
 
         const shieldBubble = new THREE.Mesh(
-            new THREE.SphereGeometry(0.66, 16, 16),
+            new THREE.SphereGeometry(0.68, 16, 16),
             new THREE.MeshBasicMaterial({
-                color: 0x22c55e,
+                color: 0x06d6a0,
                 wireframe: true,
                 transparent: true,
-                opacity: 0.6
+                opacity: 0.7
             })
         );
         shieldBubble.visible = false;
 
-        playerGroup.add(ballMesh, ringMesh, shieldBubble);
+        playerGroup.add(ballMesh, ballOutline, leftEye, rightEye, shieldBubble);
         playerGroup.position.set(0, 1.2, PLAYER_ORBIT_RADIUS);
         scene.add(playerGroup);
 
-        // أثر ضوئي خفيف خلف الكرة (Pool ثابت بدون ضغط على الذاكرة)
-        const trailPool = [];
-        const trailGeo = new THREE.SphereGeometry(0.2, 10, 10);
-        for (let i = 0; i < 8; i++) {
-            const mat = new THREE.MeshBasicMaterial({
-                color: THEMES[0].accent,
-                transparent: true,
-                opacity: 0.35 * (1 - i / 8)
-            });
-            const m = new THREE.Mesh(trailGeo, mat);
-            m.visible = false;
-            scene.add(m);
-            trailPool.push({ mesh: m, mat, baseOpacity: 0.35 * (1 - i / 8) });
+        function applySelectedSkin() {
+            const sk = BALL_SKINS.find(s => s.id === selectedSkinId) || BALL_SKINS[0];
+            ballMat.color.setHex(sk.threeHex);
+            ballMat.emissive.setHex(sk.emissive);
         }
-        let trailTimer = 0;
-        let trailIndex = 0;
 
-        // نظام جسيمات الشرارات والانفجارات الخفيف
+        // شرارات كرتونية
         const particles = [];
-        const sparkGeo = new THREE.BoxGeometry(0.13, 0.13, 0.13);
+        const sparkGeo = new THREE.BoxGeometry(0.15, 0.15, 0.15);
 
         function spawnBurst(x, y, z, colorHex, count = 12) {
             const mat = new THREE.MeshBasicMaterial({ color: colorHex });
@@ -536,16 +651,16 @@
                 const mesh = new THREE.Mesh(sparkGeo, mat);
                 mesh.position.set(x, y, z);
                 const angle = Math.random() * Math.PI * 2;
-                const speed = 2.2 + Math.random() * 4.5;
-                const vy = 1.5 + Math.random() * 4.2;
+                const spd = 2.4 + Math.random() * 4.2;
+                const vy = 1.8 + Math.random() * 4.5;
                 scene.add(mesh);
                 particles.push({
                     mesh,
-                    vx: Math.cos(angle) * speed,
+                    vx: Math.cos(angle) * spd,
                     vy,
-                    vz: Math.sin(angle) * speed,
-                    life: 0.45 + Math.random() * 0.25,
-                    maxLife: 0.7
+                    vz: Math.sin(angle) * spd,
+                    life: 0.45 + Math.random() * 0.2,
+                    maxLife: 0.65
                 });
             }
         }
@@ -554,7 +669,7 @@
         const segGeo = new THREE.CylinderGeometry(
             PLAYER_ORBIT_RADIUS + 0.52,
             PLAYER_ORBIT_RADIUS + 0.52,
-            0.34,
+            0.36,
             12,
             1,
             false,
@@ -562,46 +677,27 @@
             SEGMENT_ARC * 0.92
         );
 
-        const safeMat = new THREE.MeshStandardMaterial({
-            color: THEMES[0].platform,
-            emissive: THEMES[0].platformEmissive,
-            roughness: 0.3
-        });
-
-        const hazardMat = new THREE.MeshStandardMaterial({
-            color: 0xff2a6d,
-            emissive: 0x881337,
-            roughness: 0.3
-        });
-
-        const boostMat = new THREE.MeshStandardMaterial({
-            color: 0xffd000,
-            emissive: 0x854d0e,
-            roughness: 0.2
-        });
-
-        const gemGeo = new THREE.OctahedronGeometry(0.28, 0);
-        const gemMat = new THREE.MeshStandardMaterial({
-            color: 0xa855f7,
-            emissive: 0x581c87,
-            roughness: 0.2
-        });
-
-        const shieldPickupGeo = new THREE.IcosahedronGeometry(0.32, 0);
-        const shieldPickupMat = new THREE.MeshStandardMaterial({
-            color: 0x22c55e,
-            emissive: 0x14532d,
-            roughness: 0.2
-        });
+        const safeMat = new THREE.MeshToonMaterial({ color: 0x38bdf8 });
+        const hazardMat = new THREE.MeshToonMaterial({ color: 0xff3366 });
+        const boostMat = new THREE.MeshToonMaterial({ color: 0xffbe0b });
+        const gemGeo = new THREE.OctahedronGeometry(0.3, 0);
+        const gemMat = new THREE.MeshToonMaterial({ color: 0xa855f7 });
+        const shieldPickupGeo = new THREE.IcosahedronGeometry(0.34, 0);
+        const shieldPickupMat = new THREE.MeshToonMaterial({ color: 0x06d6a0 });
 
         let levels = [];
+        // الحالات: 'menu' | 'intro' | 'playing' | 'paused' | 'gameover'
         let gameState = 'menu';
+        let overlayBeforeShop = 'startOverlay';
+
+        let introElapsed = 0;
+        const INTRO_DURATION = 0.72;
+
         let score = 0;
         let maxHeight = 0;
         let highestGeneratedIndex = 0;
         let combo = 0;
         let hasShield = false;
-        let currentThemeIndex = 0;
 
         let playerY = 1.2;
         let playerVy = 0;
@@ -625,27 +721,6 @@
             } else {
                 comboBadge.classList.remove('active');
             }
-        }
-
-        function applyTheme(index) {
-            const safeIdx = index % THEMES.length;
-            if (safeIdx === currentThemeIndex && themeTagEl.textContent === THEMES[safeIdx].name) return;
-            currentThemeIndex = safeIdx;
-            const th = THEMES[safeIdx];
-
-            scene.background.setHex(th.bg);
-            scene.fog.color.setHex(th.bg);
-            starMat.color.setHex(th.star);
-            accentRingMat.color.setHex(th.accent);
-            ballMat.color.setHex(th.accent);
-            ringMat.color.setHex(th.accent);
-            safeMat.color.setHex(th.platform);
-            safeMat.emissive.setHex(th.platformEmissive);
-
-            for (const t of trailPool) {
-                t.mat.color.setHex(th.accent);
-            }
-            themeTagEl.textContent = th.name;
         }
 
         function clearLevels() {
@@ -701,7 +776,7 @@
 
             let pickupMesh = null;
             let pickupAngle = 0;
-            let pickupType = null; // 'gem' | 'shield'
+            let pickupType = null;
 
             for (let i = 0; i < SEGMENT_COUNT; i++) {
                 const type = pattern[i];
@@ -712,9 +787,9 @@
                 seg.rotation.y = i * SEGMENT_ARC;
                 lvlGroup.add(seg);
 
-                if (index > 1 && type === 1 && !pickupMesh && Math.random() < 0.3) {
+                if (index > 1 && type === 1 && !pickupMesh && Math.random() < 0.34) {
                     pickupAngle = (i + 0.46) * SEGMENT_ARC;
-                    if (!hasShield && Math.random() < 0.35) {
+                    if (!hasShield && Math.random() < 0.32) {
                         pickupType = 'shield';
                         pickupMesh = new THREE.Mesh(shieldPickupGeo, shieldPickupMat);
                     } else {
@@ -749,7 +824,7 @@
             });
         }
 
-        function resetGame() {
+        function resetSceneForNewRun() {
             clearLevels();
             clearParticles();
             score = 0;
@@ -757,9 +832,7 @@
             combo = 0;
             setShield(false);
             updateComboUI();
-            applyTheme(0);
-
-            for (const t of trailPool) t.mesh.visible = false;
+            applySelectedSkin();
 
             playerY = 0.8;
             playerVy = NORMAL_JUMP;
@@ -767,10 +840,6 @@
             targetRotation = 0;
             towerGroup.rotation.y = 0;
             coreMesh.position.y = 40;
-
-            for (let i = 0; i < accentRings.length; i++) {
-                accentRings[i].position.y = i * 9;
-            }
 
             highestGeneratedIndex = 18;
             for (let i = 0; i <= highestGeneratedIndex; i++) {
@@ -784,25 +853,98 @@
             scoreEl.textContent = '0';
         }
 
-        function startGame() {
-            resetGame();
-            gameState = 'playing';
+        // بدء أنيميشن الدخول إلى اللعب
+        function startPlayWithIntro() {
             startOverlay.classList.remove('show');
             pauseOverlay.classList.remove('show');
             gameOverOverlay.classList.remove('show');
+            shopOverlay.classList.remove('show');
+
+            resetSceneForNewRun();
+            gameState = 'intro';
+            introElapsed = 0;
+            playerGroup.position.set(0, 7.5, PLAYER_ORBIT_RADIUS + 3.2);
+            playerGroup.scale.setScalar(0.35);
+            camera.position.set(0, 9.2, 13.5);
+            camera.lookAt(0, 2.2, 0);
+            playSound('intro');
         }
 
         function triggerGameOver() {
             gameState = 'gameover';
-            spawnBurst(0, playerY, PLAYER_ORBIT_RADIUS, 0xff2a6d, 18);
+            spawnBurst(0, playerY, PLAYER_ORBIT_RADIUS, 0xff3366, 18);
             playSound('hit');
             if (score > bestScore) {
                 bestScore = score;
-                localStorage.setItem(STORAGE_KEY, String(bestScore));
-                bestEl.textContent = bestScore;
             }
+            saveProgress();
             finalScoreEl.textContent = score;
             gameOverOverlay.classList.add('show');
+        }
+
+        // بناء واجهة متجر تلوين الكرات
+        function renderShop() {
+            shopGemsEl.textContent = gems;
+            shopGridEl.innerHTML = '';
+
+            for (const skin of BALL_SKINS) {
+                const isOwned = ownedSkins.includes(skin.id);
+                const isSelected = selectedSkinId === skin.id;
+
+                const item = document.createElement('div');
+                item.className = 'skin-item' + (isSelected ? ' selected' : '');
+
+                const swatch = document.createElement('div');
+                swatch.className = 'swatch';
+                swatch.style.background = skin.hex;
+
+                const title = document.createElement('div');
+                title.className = 'skin-name';
+                title.textContent = skin.name;
+
+                const status = document.createElement('div');
+                status.className = 'skin-status ' + (isSelected ? 'active' : (isOwned ? 'owned' : 'locked'));
+                status.textContent = isSelected ? 'مختار' : (isOwned ? 'اختيار' : `${skin.cost} بلورة`);
+
+                item.append(swatch, title, status);
+                item.addEventListener('click', () => {
+                    if (isOwned) {
+                        selectedSkinId = skin.id;
+                        applySelectedSkin();
+                        saveProgress();
+                        renderShop();
+                        playSound('gem');
+                    } else if (gems >= skin.cost) {
+                        gems -= skin.cost;
+                        ownedSkins.push(skin.id);
+                        selectedSkinId = skin.id;
+                        applySelectedSkin();
+                        saveProgress();
+                        renderShop();
+                        spawnBurst(0, playerY, PLAYER_ORBIT_RADIUS, skin.threeHex, 14);
+                        playSound('boost');
+                    } else {
+                        playSound('hit');
+                    }
+                });
+
+                shopGridEl.appendChild(item);
+            }
+        }
+
+        function openShopFrom(overlayEl) {
+            overlayBeforeShop = overlayEl;
+            overlayEl.classList.remove('show');
+            if (gameState === 'playing') gameState = 'paused';
+            renderShop();
+            shopOverlay.classList.add('show');
+        }
+
+        function closeShop() {
+            shopOverlay.classList.remove('show');
+            if (overlayBeforeShop) {
+                overlayBeforeShop.classList.add('show');
+            }
         }
 
         function getSegmentAtPlayer(lvl) {
@@ -848,17 +990,37 @@
             if (gameState === 'playing') {
                 gameState = 'paused';
                 pauseOverlay.classList.add('show');
-            } else if (gameState === 'paused') {
+            } else if (gameState === 'paused' && !shopOverlay.classList.contains('show')) {
                 gameState = 'playing';
                 pauseOverlay.classList.remove('show');
             }
         }
 
-        document.getElementById('startBtn').addEventListener('click', startGame);
-        document.getElementById('restartBtn').addEventListener('click', startGame);
+        document.getElementById('startBtn').addEventListener('click', startPlayWithIntro);
+        document.getElementById('restartBtn').addEventListener('click', startPlayWithIntro);
+        document.getElementById('restartFromPauseBtn').addEventListener('click', startPlayWithIntro);
+
+        document.getElementById('openShopBtn').addEventListener('click', () => openShopFrom(startOverlay));
+        document.getElementById('shopTopBtn').addEventListener('click', () => {
+            if (gameState === 'playing') {
+                gameState = 'paused';
+                openShopFrom(pauseOverlay);
+            } else if (startOverlay.classList.contains('show')) {
+                openShopFrom(startOverlay);
+            } else if (pauseOverlay.classList.contains('show')) {
+                openShopFrom(pauseOverlay);
+            } else if (gameOverOverlay.classList.contains('show')) {
+                openShopFrom(gameOverOverlay);
+            } else {
+                openShopFrom(startOverlay);
+            }
+        });
+        document.getElementById('shopFromPauseBtn').addEventListener('click', () => openShopFrom(pauseOverlay));
+        document.getElementById('shopFromOverBtn').addEventListener('click', () => openShopFrom(gameOverOverlay));
+        document.getElementById('closeShopBtn').addEventListener('click', closeShop);
+
         document.getElementById('pauseBtn').addEventListener('click', togglePause);
         document.getElementById('resumeBtn').addEventListener('click', togglePause);
-        document.getElementById('restartFromPauseBtn').addEventListener('click', startGame);
 
         const soundBtn = document.getElementById('soundBtn');
         soundBtn.addEventListener('click', () => {
@@ -872,7 +1034,8 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        resetGame();
+        saveProgress();
+        resetSceneForNewRun();
         gameState = 'menu';
 
         let lastTime = performance.now();
@@ -882,7 +1045,12 @@
             const dt = Math.min((now - lastTime) / 1000, 0.05);
             lastTime = now;
 
-            // تحديث جسيمات الشرارات في جميع الحالات
+            // حركة السحب الكرتونية اللطيفة
+            for (const c of cloudClusters) {
+                c.position.x += Math.sin(now * 0.0008 + c.position.y) * 0.15 * dt;
+            }
+
+            // تحديث الشرارات
             for (let i = particles.length - 1; i >= 0; i--) {
                 const p = particles[i];
                 p.life -= dt;
@@ -895,11 +1063,32 @@
                 p.mesh.position.y += p.vy * dt;
                 p.mesh.position.z += p.vz * dt;
                 p.vy -= 12 * dt;
-                const s = Math.max(0.01, p.life / p.maxLife);
-                p.mesh.scale.setScalar(s);
+                p.mesh.scale.setScalar(Math.max(0.01, p.life / p.maxLife));
             }
 
-            if (gameState === 'playing') {
+            if (gameState === 'intro') {
+                introElapsed += dt;
+                const t = Math.min(1, introElapsed / INTRO_DURATION);
+                // منحنى دخول مرن (Ease Out Back)
+                const ease = 1 - Math.pow(1 - t, 3);
+
+                playerGroup.position.y = 7.5 * (1 - ease) + 0.8 * ease;
+                playerGroup.position.z = (PLAYER_ORBIT_RADIUS + 3.2) * (1 - ease) + PLAYER_ORBIT_RADIUS * ease;
+                playerGroup.scale.setScalar(0.35 + 0.65 * ease);
+                towerGroup.rotation.y = (1 - ease) * Math.PI * 1.5;
+
+                camera.position.set(0, 9.2 * (1 - ease) + 4.5 * ease, 13.5 * (1 - ease) + 9.2 * ease);
+                camera.lookAt(0, 2.2 * (1 - ease) + 1.5 * ease, 0);
+
+                if (t >= 1) {
+                    gameState = 'playing';
+                    playerY = 0.8;
+                    playerVy = NORMAL_JUMP;
+                    towerGroup.rotation.y = 0;
+                    spawnBurst(0, 0.5, PLAYER_ORBIT_RADIUS, 0x00d2ff, 12);
+                    playSound('bounce');
+                }
+            } else if (gameState === 'playing') {
                 if (keys.left) targetRotation -= 3.2 * dt;
                 if (keys.right) targetRotation += 3.2 * dt;
 
@@ -912,25 +1101,7 @@
 
                 const stretch = Math.max(0.84, Math.min(1.22, 1 + Math.abs(playerVy) * 0.01));
                 playerGroup.scale.set(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch));
-                ringMesh.rotation.z += dt * 3;
                 if (hasShield) shieldBubble.rotation.y += dt * 2.2;
-
-                // تحديث أثر الذيل الضوئي
-                trailTimer -= dt;
-                if (trailTimer <= 0) {
-                    trailTimer = 0.032;
-                    const tr = trailPool[trailIndex];
-                    tr.mesh.position.set(0, playerY, PLAYER_ORBIT_RADIUS);
-                    tr.mesh.visible = true;
-                    trailIndex = (trailIndex + 1) % trailPool.length;
-                }
-
-                // تحريك حلقات الطاقة على البرج للأعلى مع التقدم
-                for (const ring of accentRings) {
-                    if (ring.position.y < maxHeight - 12) {
-                        ring.position.y += 54;
-                    }
-                }
 
                 for (let i = levels.length - 1; i >= 0; i--) {
                     const lvl = levels[i];
@@ -938,7 +1109,6 @@
                         lvl.group.rotation.y += lvl.spinSpeed * dt;
                     }
 
-                    // التقاط الجوهرة أو الدرع
                     if (lvl.pickupMesh && !lvl.pickupCollected) {
                         lvl.pickupMesh.rotation.y += dt * 3.5;
                         const worldAngle = towerRotation + lvl.group.rotation.y + lvl.pickupAngle;
@@ -952,29 +1122,27 @@
                             lvl.pickupMesh.visible = false;
                             if (lvl.pickupType === 'shield') {
                                 setShield(true);
-                                spawnBurst(gx, gy, gz, 0x22c55e, 12);
-                                playSound('shield');
+                                spawnBurst(gx, gy, gz, 0x06d6a0, 12);
+                                playSound('bounce');
                             } else {
+                                gems += 5;
                                 score += 15;
                                 scoreEl.textContent = score;
-                                applyTheme(Math.floor(score / 120));
+                                saveProgress();
                                 spawnBurst(gx, gy, gz, 0xa855f7, 12);
                                 playSound('gem');
                             }
                         }
                     }
 
-                    // احتساب نقاط التجاوز
                     if (!lvl.passed && playerY > lvl.y + 0.5 && lvl.index > 0) {
                         lvl.passed = true;
                         combo++;
                         updateComboUI();
                         score += 5 * Math.min(5, combo);
                         scoreEl.textContent = score;
-                        applyTheme(Math.floor(score / 120));
                     }
 
-                    // الهبوط على سطح المنصة
                     const surfaceY = lvl.y + 0.52;
                     if (playerVy < 0 && prevY >= surfaceY && playerY <= surfaceY) {
                         const segType = getSegmentAtPlayer(lvl);
@@ -983,8 +1151,8 @@
                             playerVy = NORMAL_JUMP;
                             combo = 0;
                             updateComboUI();
-                            spawnBurst(0, surfaceY, PLAYER_ORBIT_RADIUS, THEMES[currentThemeIndex].accent, 7);
-                            playSound('bounce', 0);
+                            spawnBurst(0, surfaceY, PLAYER_ORBIT_RADIUS, 0x38bdf8, 7);
+                            playSound('bounce');
                         } else if (segType === 3) {
                             playerY = surfaceY;
                             playerVy = BOOST_JUMP;
@@ -992,16 +1160,15 @@
                             updateComboUI();
                             score += 20;
                             scoreEl.textContent = score;
-                            applyTheme(Math.floor(score / 120));
-                            spawnBurst(0, surfaceY, PLAYER_ORBIT_RADIUS, 0xffd000, 16);
+                            spawnBurst(0, surfaceY, PLAYER_ORBIT_RADIUS, 0xffbe0b, 16);
                             playSound('boost');
                         } else if (segType === 2) {
                             if (hasShield) {
                                 setShield(false);
                                 playerY = surfaceY + 0.25;
                                 playerVy = NORMAL_JUMP;
-                                spawnBurst(0, surfaceY, PLAYER_ORBIT_RADIUS, 0x22c55e, 14);
-                                playSound('shield');
+                                spawnBurst(0, surfaceY, PLAYER_ORBIT_RADIUS, 0x06d6a0, 14);
+                                playSound('bounce');
                             } else {
                                 triggerGameOver();
                                 break;
@@ -1018,7 +1185,7 @@
                 if (playerY > maxHeight) {
                     maxHeight = playerY;
                     coreMesh.position.y = maxHeight + 35;
-                    starsMesh.position.y = maxHeight * 0.65;
+                    cloudGroup.position.y = maxHeight * 0.65;
                 }
 
                 while (highestGeneratedIndex * LEVEL_STEP < maxHeight + 28) {
@@ -1038,7 +1205,6 @@
 
             } else if (gameState === 'menu') {
                 towerGroup.rotation.y += dt * 0.45;
-                starsMesh.rotation.y += dt * 0.04;
                 playerGroup.position.y = 1.2 + Math.abs(Math.sin(now * 0.004)) * 1.1;
             }
 
