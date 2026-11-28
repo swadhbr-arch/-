@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>قفزة المدار 3D — نمط الكرتون</title>
+    <title>حلبة الأبطال 3D — قتال كرتوني</title>
     <style>
         :root {
-            --bg: #161b33;
+            --bg: #182248;
             --ink: #0f172a;
             --card: #fffdf7;
             --cyan: #00d2ff;
             --pink: #ff3366;
             --gold: #ffbe0b;
-            --purple: #9b5de5;
             --green: #06d6a0;
+            --purple: #9b5de5;
             --text: #0f172a;
             --muted: #475569;
         }
@@ -51,20 +51,19 @@
             top: 0;
             left: 0;
             right: 0;
-            padding: max(12px, env(safe-area-inset-top)) 14px 10px;
+            padding: max(10px, env(safe-area-inset-top)) 14px 8px;
             display: flex;
-            align-items: center;
-            justify-content: space-between;
+            flex-direction: column;
             gap: 8px;
             pointer-events: none;
             z-index: 10;
         }
 
-        .stats-group {
+        .top-row {
             display: flex;
-            gap: 8px;
             align-items: center;
-            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
         }
 
         .pill {
@@ -72,32 +71,14 @@
             color: var(--ink);
             border: 3px solid var(--ink);
             box-shadow: 0 3px 0 var(--ink);
-            padding: 5px 11px;
+            padding: 4px 10px;
             border-radius: 999px;
             font-weight: 900;
-            font-size: 0.86rem;
-            display: flex;
+            font-size: 0.82rem;
+            display: inline-flex;
             align-items: center;
             gap: 5px;
         }
-
-        .pill.score span { color: #0284c7; }
-        .pill.best span { color: #d97706; }
-        .pill.gems span { color: #7e22ce; }
-
-        .pill.combo {
-            background: #f3e8ff;
-            color: #6b21a8;
-            display: none;
-        }
-        .pill.combo.active { display: flex; }
-
-        .pill.shield {
-            background: #dcfce7;
-            color: #166534;
-            display: none;
-        }
-        .pill.shield.active { display: flex; }
 
         .controls-top {
             display: flex;
@@ -106,14 +87,14 @@
         }
 
         .icon-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: 12px;
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
             border: 3px solid var(--ink);
             box-shadow: 0 3px 0 var(--ink);
             background: var(--card);
             color: var(--ink);
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             font-weight: 900;
             display: grid;
             place-items: center;
@@ -124,28 +105,162 @@
             box-shadow: 0 1px 0 var(--ink);
         }
 
-        .hint-bar {
+        .bars-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fighter-hud {
+            background: var(--card);
+            border: 3px solid var(--ink);
+            box-shadow: 0 3px 0 var(--ink);
+            border-radius: 14px;
+            padding: 6px 8px;
+        }
+
+        .fighter-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.76rem;
+            font-weight: 900;
+            margin-bottom: 4px;
+        }
+
+        .hp-track {
+            width: 100%;
+            height: 11px;
+            background: #e2e8f0;
+            border: 2px solid var(--ink);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .hp-fill {
+            height: 100%;
+            width: 100%;
+            transition: width 0.12s ease-out;
+        }
+        .hp-fill.player { background: linear-gradient(90deg, #00b4d8, #00f3ff); }
+        .hp-fill.enemy { background: linear-gradient(90deg, #ff3366, #ff758f); }
+
+        .super-track {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border: 1.5px solid var(--ink);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .super-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--gold);
+            transition: width 0.12s ease-out;
+        }
+
+        .round-box {
+            background: var(--gold);
+            color: var(--ink);
+            border: 3px solid var(--ink);
+            box-shadow: 0 3px 0 var(--ink);
+            border-radius: 12px;
+            padding: 5px 9px;
+            text-align: center;
+            font-weight: 900;
+            font-size: 0.78rem;
+            line-height: 1.25;
+        }
+
+        .banner-msg {
+            position: fixed;
+            top: 24%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: var(--gold);
+            color: var(--ink);
+            border: 4px solid var(--ink);
+            box-shadow: 0 6px 0 var(--ink);
+            padding: 8px 22px;
+            border-radius: 999px;
+            font-size: 1.25rem;
+            font-weight: 900;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 15;
+            transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1.35, 0.36, 1);
+            white-space: nowrap;
+        }
+        .banner-msg.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .action-dock {
             position: fixed;
             bottom: max(14px, env(safe-area-inset-bottom));
-            left: 50%;
-            transform: translateX(-50%);
+            left: 14px;
+            right: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            pointer-events: none;
+            z-index: 12;
+        }
+
+        .move-hint {
             background: var(--card);
             color: var(--ink);
             border: 3px solid var(--ink);
             box-shadow: 0 3px 0 var(--ink);
-            padding: 6px 14px;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 800;
-            pointer-events: none;
-            z-index: 10;
-            white-space: nowrap;
+            padding: 8px 12px;
+            border-radius: 14px;
+            font-size: 0.76rem;
+            font-weight: 900;
+        }
+
+        .combat-btns {
+            display: flex;
+            gap: 10px;
+            pointer-events: auto;
+        }
+
+        .act-btn {
+            height: 54px;
+            padding: 0 16px;
+            border-radius: 16px;
+            border: 3px solid var(--ink);
+            box-shadow: 0 4px 0 var(--ink);
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: var(--ink);
+            cursor: pointer;
+        }
+        .act-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 var(--ink);
+        }
+
+        .btn-guard { background: var(--green); }
+        .btn-punch { background: var(--cyan); }
+        .btn-super {
+            background: #cbd5e1;
+            opacity: 0.7;
+        }
+        .btn-super.ready {
+            background: var(--gold);
+            opacity: 1;
         }
 
         .overlay {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.55);
+            background: rgba(15, 23, 42, 0.58);
             backdrop-filter: blur(4px);
             display: none;
             align-items: center;
@@ -191,7 +306,6 @@
             font-size: 1.75rem;
             font-weight: 900;
             margin-bottom: 6px;
-            color: var(--ink);
         }
 
         .card p {
@@ -212,7 +326,6 @@
             font-size: 0.84rem;
             font-weight: 700;
             line-height: 1.8;
-            color: var(--ink);
         }
 
         .primary-btn {
@@ -250,217 +363,122 @@
             box-shadow: 0 1px 0 var(--ink);
         }
 
-        .ghost-btn {
-            width: 100%;
-            margin-top: 10px;
-            padding: 10px 16px;
-            border: 3px solid var(--ink);
-            border-radius: 16px;
-            background: #e2e8f0;
-            color: var(--ink);
-            font-size: 0.92rem;
+        .result-title {
+            font-size: 1.8rem;
             font-weight: 900;
-            cursor: pointer;
-            box-shadow: 0 3px 0 var(--ink);
+            margin: 6px 0 10px;
         }
-        .ghost-btn:active {
-            transform: translateY(2px);
-            box-shadow: 0 1px 0 var(--ink);
-        }
-
-        .final-score {
-            font-size: 2.1rem;
-            font-weight: 900;
-            color: #d97706;
-            margin: 6px 0 14px;
-        }
-
-        .shop-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin-bottom: 14px;
-            max-height: 52vh;
-            overflow-y: auto;
-            padding: 2px;
-        }
-
-        .skin-item {
-            background: #f8fafc;
-            border: 3px solid var(--ink);
-            border-radius: 16px;
-            padding: 10px 8px;
-            box-shadow: 0 3px 0 var(--ink);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            cursor: pointer;
-        }
-        .skin-item.selected {
-            background: #fef9c3;
-            border-color: #d97706;
-        }
-        .skin-item:active {
-            transform: translateY(2px);
-            box-shadow: 0 1px 0 var(--ink);
-        }
-
-        .swatch {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            border: 3px solid var(--ink);
-            box-shadow: inset -4px -4px 0 rgba(0, 0, 0, 0.22), inset 3px 3px 0 rgba(255, 255, 255, 0.55);
-        }
-
-        .skin-name {
-            font-size: 0.84rem;
-            font-weight: 900;
-            color: var(--ink);
-        }
-
-        .skin-status {
-            font-size: 0.74rem;
-            font-weight: 800;
-            padding: 2px 8px;
-            border-radius: 999px;
-            border: 2px solid var(--ink);
-            background: #e2e8f0;
-            color: var(--ink);
-        }
-        .skin-status.owned { background: #bbf7d0; }
-        .skin-status.active { background: var(--cyan); }
-        .skin-status.locked { background: #fde68a; }
     </style>
 </head>
 <body>
     <canvas id="gameCanvas"></canvas>
 
     <div class="hud">
-        <div class="stats-group">
-            <div class="pill score">الارتفاع: <span id="scoreVal">0</span></div>
-            <div class="pill best">الأعلى: <span id="bestVal">0</span></div>
-            <div class="pill gems">البلورات: <span id="gemsVal">0</span></div>
-            <div class="pill combo" id="comboBadge">تتابع ×<span id="comboVal">2</span></div>
-            <div class="pill shield" id="shieldBadge">درع</div>
+        <div class="top-row">
+            <div class="pill">انتصاراتك: <span id="winsVal">0</span></div>
+            <div class="controls-top">
+                <button class="icon-btn" id="pauseBtn" title="إيقاف مؤقت">❚❚</button>
+                <button class="icon-btn" id="soundBtn" title="الصوت">🔊</button>
+            </div>
         </div>
-        <div class="controls-top">
-            <button class="icon-btn" id="shopTopBtn" title="متجر التلوين">🎨</button>
-            <button class="icon-btn" id="pauseBtn" title="إيقاف مؤقت">❚❚</button>
-            <button class="icon-btn" id="soundBtn" title="الصوت">🔊</button>
+
+        <div class="bars-row">
+            <div class="fighter-hud">
+                <div class="fighter-label">
+                    <span>بطل السيان</span>
+                    <span id="playerHpText">100</span>
+                </div>
+                <div class="hp-track"><div class="hp-fill player" id="playerHpBar"></div></div>
+                <div class="super-track"><div class="super-fill" id="playerSuperBar"></div></div>
+            </div>
+
+            <div class="round-box">
+                جولة<br><span id="roundNum">1 / 3</span>
+            </div>
+
+            <div class="fighter-hud">
+                <div class="fighter-label">
+                    <span>بطل القرمزي</span>
+                    <span id="enemyHpText">100</span>
+                </div>
+                <div class="hp-track"><div class="hp-fill enemy" id="enemyHpBar"></div></div>
+                <div class="super-track"><div class="super-fill" id="enemySuperBar"></div></div>
+            </div>
         </div>
     </div>
 
-    <div class="hint-bar">اسحب لتدوير البرج الكرتوني • اجمع البلورات لتلوين كرتك</div>
+    <div class="banner-msg" id="bannerMsg">استعد!</div>
 
-    <!-- الصفحة الرئيسية -->
+    <div class="action-dock">
+        <div class="move-hint">اسحب للتحرك في الحلبة</div>
+        <div class="combat-btns">
+            <button class="act-btn btn-guard" id="guardBtn">صد</button>
+            <button class="act-btn btn-punch" id="punchBtn">لكمة</button>
+            <button class="act-btn btn-super" id="superBtn">سوبر</button>
+        </div>
+    </div>
+
+    <!-- الشاشة الرئيسية -->
     <div class="overlay show" id="startOverlay">
         <div class="card">
-            <div class="badge-top">إصدار الكرتون 3D</div>
-            <h1>قفزة المدار</h1>
-            <p>اقفز حول البرج الملوّن بأسلوب كرتوني مرح، وافتح ألواناً جديدة لكرتك.</p>
+            <div class="badge-top">نزال كرتوني 3D</div>
+            <h1>حلبة الأبطال</h1>
+            <p>واجه خصمك في حلبة قتال مرتفعة بأسلوب كرتوني سريع وممتع.</p>
             <div class="features">
-                • <strong>منصات زرقاء:</strong> قفزة منتظمة وممتعة.<br>
-                • <strong>منصات ذهبية:</strong> قفزة عالية + شرارات ملونة.<br>
-                • <strong>مناطق حمراء:</strong> احذرها أو استخدم الدرع الأخضر.<br>
-                • <strong>البلورات البنفسجية:</strong> عملة متجر تلوين الكرات.
+                • <strong>سحب على الشاشة:</strong> تحريك المقاتل بحرية في الحلبة.<br>
+                • <strong>لكمة:</strong> هجوم سريع يملأ شريط السوبر.<br>
+                • <strong>صد:</strong> يقلل الضرر الوارد ويمنحك فرصة هجوم مرتد.<br>
+                • <strong>سوبر:</strong> ضربة قوية عند اكتمال الشريط الذهبي.
             </div>
-            <button class="primary-btn" id="startBtn">انطلق للعب</button>
-            <button class="secondary-btn" id="openShopBtn">متجر تلوين الكرات 🎨</button>
+            <button class="primary-btn" id="startBtn">ابدأ النزال</button>
         </div>
     </div>
 
-    <!-- متجر تلوين الكرات -->
-    <div class="overlay" id="shopOverlay">
-        <div class="card">
-            <div class="badge-top">بلوراتك: <span id="shopGemsVal">0</span></div>
-            <h1>متجر تلوين الكرات</h1>
-            <p>اختر لون كرتك الكرتونية أو افتح ألواناً جديدة بالبلورات:</p>
-            <div class="shop-grid" id="shopGrid"></div>
-            <button class="primary-btn" id="closeShopBtn">رجوع</button>
-        </div>
-    </div>
-
-    <!-- الإيقاف المؤقت -->
+    <!-- إيقاف مؤقت -->
     <div class="overlay" id="pauseOverlay">
         <div class="card">
-            <h1>اللعبة متوقفة</h1>
-            <p>يمكنك إكمال اللعب أو تغيير لون الكرة.</p>
+            <h1>النزال متوقف</h1>
+            <p>خذ استراحة ثم عد إلى الحلبة.</p>
             <button class="primary-btn" id="resumeBtn">استئناف</button>
-            <button class="secondary-btn" id="shopFromPauseBtn">متجر الألوان 🎨</button>
-            <button class="ghost-btn" id="restartFromPauseBtn">إعادة من البداية</button>
+            <button class="secondary-btn" id="restartFromPauseBtn">إعادة النزال</button>
         </div>
     </div>
 
-    <!-- نهاية المحاولة -->
-    <div class="overlay" id="gameOverOverlay">
+    <!-- نهاية النزال -->
+    <div class="overlay" id="endOverlay">
         <div class="card">
-            <h1 style="color: var(--pink);">انتهت القفزة!</h1>
-            <p>الارتفاع الذي حققته:</p>
-            <div class="final-score" id="finalScoreVal">0</div>
-            <button class="primary-btn" id="restartBtn">العب مرة أخرى</button>
-            <button class="secondary-btn" id="shopFromOverBtn">متجر تلوين الكرات 🎨</button>
+            <div class="badge-top" id="endBadge">نتيجة النزال</div>
+            <div class="result-title" id="endTitle">فوز مستحق!</div>
+            <p id="endDesc">حسمت المواجهة داخل الحلبة.</p>
+            <button class="primary-btn" id="playAgainBtn">نزال جديد</button>
         </div>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
-        const BEST_KEY = 'toon_orbit_best_v1';
-        const GEMS_KEY = 'toon_orbit_gems_v1';
-        const OWNED_KEY = 'toon_orbit_owned_skins_v1';
-        const SELECTED_KEY = 'toon_orbit_selected_skin_v1';
-
-        const TOWER_RADIUS = 1.65;
-        const PLAYER_ORBIT_RADIUS = 2.45;
-        const LEVEL_STEP = 2.35;
-        const SEGMENT_COUNT = 8;
-        const SEGMENT_ARC = (Math.PI * 2) / SEGMENT_COUNT;
-
-        const BALL_SKINS = [
-            { id: 'sky', name: 'أزرق سماوي', cost: 0, hex: '#00d2ff', threeHex: 0x00d2ff, emissive: 0x0369a1 },
-            { id: 'sunny', name: 'أصفر شمس', cost: 25, hex: '#ffbe0b', threeHex: 0xffbe0b, emissive: 0xb45309 },
-            { id: 'berry', name: 'وردي توتي', cost: 50, hex: '#ff3366', threeHex: 0xff3366, emissive: 0x9f1239 },
-            { id: 'mint', name: 'أخضر نعناع', cost: 80, hex: '#06d6a0', threeHex: 0x06d6a0, emissive: 0x047857 },
-            { id: 'grape', name: 'بنفسجي مرح', cost: 120, hex: '#9b5de5', threeHex: 0x9b5de5, emissive: 0x5b21b6 },
-            { id: 'tangerine', name: 'برتقالي حلو', cost: 160, hex: '#fb5607', threeHex: 0xfb5607, emissive: 0x9a3412 }
-        ];
+        const WINS_KEY = 'toon_arena_wins_v1';
+        const ARENA_RADIUS = 6.2;
 
         const canvas = document.getElementById('gameCanvas');
-        const scoreEl = document.getElementById('scoreVal');
-        const bestEl = document.getElementById('bestVal');
-        const gemsEl = document.getElementById('gemsVal');
-        const shopGemsEl = document.getElementById('shopGemsVal');
-        const comboBadge = document.getElementById('comboBadge');
-        const comboValEl = document.getElementById('comboVal');
-        const shieldBadge = document.getElementById('shieldBadge');
-        const finalScoreEl = document.getElementById('finalScoreVal');
-        const shopGridEl = document.getElementById('shopGrid');
+        const winsEl = document.getElementById('winsVal');
+        const playerHpBar = document.getElementById('playerHpBar');
+        const enemyHpBar = document.getElementById('enemyHpBar');
+        const playerHpText = document.getElementById('playerHpText');
+        const enemyHpText = document.getElementById('enemyHpText');
+        const playerSuperBar = document.getElementById('playerSuperBar');
+        const enemySuperBar = document.getElementById('enemySuperBar');
+        const roundNumEl = document.getElementById('roundNum');
+        const bannerEl = document.getElementById('bannerMsg');
+        const superBtn = document.getElementById('superBtn');
 
         const startOverlay = document.getElementById('startOverlay');
-        const shopOverlay = document.getElementById('shopOverlay');
         const pauseOverlay = document.getElementById('pauseOverlay');
-        const gameOverOverlay = document.getElementById('gameOverOverlay');
+        const endOverlay = document.getElementById('endOverlay');
 
-        let bestScore = Number(localStorage.getItem(BEST_KEY) || 0);
-        let gems = Number(localStorage.getItem(GEMS_KEY) || 0);
-        let ownedSkins = JSON.parse(localStorage.getItem(OWNED_KEY) || '["sky"]');
-        let selectedSkinId = localStorage.getItem(SELECTED_KEY) || 'sky';
+        let wins = Number(localStorage.getItem(WINS_KEY) || 0);
+        winsEl.textContent = wins;
 
-        if (!ownedSkins.includes('sky')) ownedSkins.push('sky');
-        if (!ownedSkins.includes(selectedSkinId)) selectedSkinId = 'sky';
-
-        function saveProgress() {
-            localStorage.setItem(BEST_KEY, String(bestScore));
-            localStorage.setItem(GEMS_KEY, String(gems));
-            localStorage.setItem(OWNED_KEY, JSON.stringify(ownedSkins));
-            localStorage.setItem(SELECTED_KEY, selectedSkinId);
-            bestEl.textContent = bestScore;
-            gemsEl.textContent = gems;
-            shopGemsEl.textContent = gems;
-        }
-
-        // مؤثرات صوتية مرحة
+        // مؤثرات صوتية خفيفة
         let soundEnabled = true;
         let audioCtx = null;
 
@@ -477,57 +495,50 @@
                 const gain = audioCtx.createGain();
                 const now = audioCtx.currentTime;
 
-                if (type === 'bounce') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(340, now);
-                    osc.frequency.exponentialRampToValueAtTime(640, now + 0.12);
-                    gain.gain.setValueAtTime(0.09, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-                    osc.connect(gain); gain.connect(audioCtx.destination);
-                    osc.start(now); osc.stop(now + 0.13);
-                } else if (type === 'boost') {
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(480, now);
-                    osc.frequency.exponentialRampToValueAtTime(1150, now + 0.22);
-                    gain.gain.setValueAtTime(0.11, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
-                    osc.connect(gain); gain.connect(audioCtx.destination);
-                    osc.start(now); osc.stop(now + 0.23);
-                } else if (type === 'gem') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(820, now);
-                    osc.frequency.exponentialRampToValueAtTime(1350, now + 0.11);
-                    gain.gain.setValueAtTime(0.09, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-                    osc.connect(gain); gain.connect(audioCtx.destination);
-                    osc.start(now); osc.stop(now + 0.12);
-                } else if (type === 'intro') {
+                if (type === 'punch') {
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(260, now);
-                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.28);
-                    gain.gain.setValueAtTime(0.09, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.09);
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
                     osc.connect(gain); gain.connect(audioCtx.destination);
-                    osc.start(now); osc.stop(now + 0.3);
+                    osc.start(now); osc.stop(now + 0.1);
                 } else if (type === 'hit') {
                     osc.type = 'sawtooth';
                     osc.frequency.setValueAtTime(190, now);
-                    osc.frequency.exponentialRampToValueAtTime(55, now + 0.28);
-                    gain.gain.setValueAtTime(0.13, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.frequency.exponentialRampToValueAtTime(65, now + 0.14);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
                     osc.connect(gain); gain.connect(audioCtx.destination);
-                    osc.start(now); osc.stop(now + 0.3);
+                    osc.start(now); osc.stop(now + 0.15);
+                } else if (type === 'block') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.exponentialRampToValueAtTime(280, now + 0.08);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(now); osc.stop(now + 0.09);
+                } else if (type === 'super') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(320, now);
+                    osc.frequency.exponentialRampToValueAtTime(920, now + 0.24);
+                    gain.gain.setValueAtTime(0.13, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(now); osc.stop(now + 0.25);
                 }
             } catch (_) {}
         }
 
-        // إعداد مشهد Three.js بأسلوب كرتوني زاهٍ
+        // إعداد مشهد Three.js كرتوني
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x1d264d);
-        scene.fog = new THREE.FogExp2(0x1d264d, 0.02);
+        scene.background = new THREE.Color(0x1d2951);
+        scene.fog = new THREE.FogExp2(0x1d2951, 0.018);
 
-        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 110);
-        camera.position.set(0, 4.5, 9.2);
+        const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 7.6, 11.8);
+        camera.lookAt(0, 0.9, 0);
 
         const renderer = new THREE.WebGLRenderer({
             canvas,
@@ -537,490 +548,399 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(window.innerWidth, window.innerHeight);
 
-        // إضاءة كرتونية مشرقة (Toon Shading)
-        const hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x312e81, 1.35);
+        const hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x1e1b4b, 1.3);
         scene.add(hemiLight);
 
         const dirLight = new THREE.DirectionalLight(0xffffff, 1.05);
-        dirLight.position.set(6, 15, 9);
+        dirLight.position.set(6, 14, 8);
         scene.add(dirLight);
 
-        // سحب كرتونية ثلاثية الأبعاد تسبح حول البرج
-        const cloudGroup = new THREE.Group();
-        const cloudMat = new THREE.MeshToonMaterial({ color: 0xf8fafc });
-        const puffGeo = new THREE.SphereGeometry(0.55, 12, 12);
-        const cloudClusters = [];
-
-        for (let i = 0; i < 12; i++) {
-            const c = new THREE.Group();
-            const p1 = new THREE.Mesh(puffGeo, cloudMat);
-            const p2 = new THREE.Mesh(puffGeo, cloudMat);
-            p2.position.set(0.45, -0.1, 0);
-            p2.scale.setScalar(0.78);
-            const p3 = new THREE.Mesh(puffGeo, cloudMat);
-            p3.position.set(-0.45, -0.12, 0);
-            p3.scale.setScalar(0.72);
-            c.add(p1, p2, p3);
-
-            const angle = (i / 12) * Math.PI * 2;
-            const radius = 8.5 + (i % 3) * 2.5;
-            c.position.set(Math.cos(angle) * radius, (i - 3) * 4.5, Math.sin(angle) * radius - 4);
-            c.rotation.y = -angle;
-            cloudGroup.add(c);
-            cloudClusters.push(c);
-        }
-        scene.add(cloudGroup);
-
-        // مجموعة البرج الكرتوني
-        const towerGroup = new THREE.Group();
-        scene.add(towerGroup);
-
-        const coreGeo = new THREE.CylinderGeometry(TOWER_RADIUS, TOWER_RADIUS, 160, 20);
-        const coreMat = new THREE.MeshToonMaterial({ color: 0x334155 });
-        const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-        towerGroup.add(coreMesh);
-
-        // خطوط طولية بارزة على البرج
-        const stripeGeo = new THREE.BoxGeometry(0.09, 160, 0.09);
-        const stripeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-        for (let i = 0; i < SEGMENT_COUNT; i++) {
-            const angle = i * SEGMENT_ARC;
-            const stripe = new THREE.Mesh(stripeGeo, stripeMat);
-            stripe.position.set(
-                Math.sin(angle) * (TOWER_RADIUS + 0.02),
-                0,
-                Math.cos(angle) * (TOWER_RADIUS + 0.02)
-            );
-            stripe.rotation.y = angle;
-            towerGroup.add(stripe);
-        }
-
-        // كرة اللاعب الكرتونية مع إطار داكن (BackSide Outline) وعيون كرتونية لطيفة
-        const playerGroup = new THREE.Group();
-        const activeSkin = BALL_SKINS.find(s => s.id === selectedSkinId) || BALL_SKINS[0];
-
-        const ballMat = new THREE.MeshToonMaterial({
-            color: activeSkin.threeHex,
-            emissive: activeSkin.emissive,
-            emissiveIntensity: 0.25
-        });
-        const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(0.38, 22, 22), ballMat);
-
-        const outlineMat = new THREE.MeshBasicMaterial({
-            color: 0x0f172a,
-            side: THREE.BackSide
-        });
-        const ballOutline = new THREE.Mesh(new THREE.SphereGeometry(0.425, 20, 20), outlineMat);
-
-        // عينان كرتونيتان مواجهتان للكاميرا
-        const eyeGeo = new THREE.SphereGeometry(0.065, 10, 10);
-        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-        const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
-        leftEye.position.set(-0.12, 0.06, 0.35);
-        const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
-        rightEye.position.set(0.12, 0.06, 0.35);
-
-        const shieldBubble = new THREE.Mesh(
-            new THREE.SphereGeometry(0.68, 16, 16),
-            new THREE.MeshBasicMaterial({
-                color: 0x06d6a0,
-                wireframe: true,
-                transparent: true,
-                opacity: 0.7
-            })
+        // حلبة القتال الدائرية الكرتونية
+        const arenaGroup = new THREE.Group();
+        const ringBase = new THREE.Mesh(
+            new THREE.CylinderGeometry(ARENA_RADIUS, ARENA_RADIUS + 0.3, 0.7, 36),
+            new THREE.MeshToonMaterial({ color: 0x334155 })
         );
-        shieldBubble.visible = false;
+        ringBase.position.y = -0.35;
 
-        playerGroup.add(ballMesh, ballOutline, leftEye, rightEye, shieldBubble);
-        playerGroup.position.set(0, 1.2, PLAYER_ORBIT_RADIUS);
-        scene.add(playerGroup);
+        const ringTop = new THREE.Mesh(
+            new THREE.CylinderGeometry(ARENA_RADIUS - 0.15, ARENA_RADIUS - 0.15, 0.1, 36),
+            new THREE.MeshToonMaterial({ color: 0xf8fafc })
+        );
+        ringTop.position.y = 0.02;
 
-        function applySelectedSkin() {
-            const sk = BALL_SKINS.find(s => s.id === selectedSkinId) || BALL_SKINS[0];
-            ballMat.color.setHex(sk.threeHex);
-            ballMat.emissive.setHex(sk.emissive);
+        const borderRing = new THREE.Mesh(
+            new THREE.TorusGeometry(ARENA_RADIUS, 0.14, 10, 40),
+            new THREE.MeshToonMaterial({ color: 0xffbe0b })
+        );
+        borderRing.rotation.x = Math.PI / 2;
+        borderRing.position.y = 0.06;
+
+        const centerMark = new THREE.Mesh(
+            new THREE.RingGeometry(1.15, 1.35, 32),
+            new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+        );
+        centerMark.rotation.x = -Math.PI / 2;
+        centerMark.position.y = 0.08;
+
+        arenaGroup.add(ringBase, ringTop, borderRing, centerMark);
+        scene.add(arenaGroup);
+
+        // بناء شخصية مقاتل كرتونية مع قفازات ملاكمة ودرع صد
+        function createFighter(bodyHex, gloveHex) {
+            const root = new THREE.Group();
+            const bodyPivot = new THREE.Group();
+            root.add(bodyPivot);
+
+            const outlineMat = new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.BackSide });
+
+            const torso = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.56, 0.66, 1.25, 16),
+                new THREE.MeshToonMaterial({ color: bodyHex })
+            );
+            torso.position.y = 1.15;
+
+            const torsoOutline = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.62, 0.72, 1.33, 16),
+                outlineMat
+            );
+            torsoOutline.position.y = 1.15;
+
+            const head = new THREE.Mesh(
+                new THREE.SphereGeometry(0.48, 18, 18),
+                new THREE.MeshToonMaterial({ color: 0xffedd5 })
+            );
+            head.position.y = 2.15;
+
+            const headOutline = new THREE.Mesh(
+                new THREE.SphereGeometry(0.53, 16, 16),
+                outlineMat
+            );
+            headOutline.position.y = 2.15;
+
+            // قفاز أيمن وأيسر (باتجاه +Z المحلي للمقاتل)
+            const gloveGeo = new THREE.SphereGeometry(0.28, 14, 14);
+            const gloveMat = new THREE.MeshToonMaterial({ color: gloveHex });
+
+            const leftGlove = new THREE.Mesh(gloveGeo, gloveMat);
+            leftGlove.position.set(-0.74, 1.28, 0.35);
+
+            const rightGlove = new THREE.Mesh(gloveGeo, gloveMat);
+            rightGlove.position.set(0.74, 1.28, 0.35);
+
+            // درع صد دائري شفاف يظهر عند التفعيل
+            const guardShield = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.95, 0.95, 1.6, 18, 1, true, -0.8, 1.6),
+                new THREE.MeshBasicMaterial({
+                    color: 0x06d6a0,
+                    transparent: true,
+                    opacity: 0.55,
+                    side: THREE.DoubleSide
+                })
+            );
+            guardShield.position.set(0, 1.25, 0.35);
+            guardShield.visible = false;
+
+            bodyPivot.add(torso, torsoOutline, head, headOutline, leftGlove, rightGlove, guardShield);
+            scene.add(root);
+
+            return { root, bodyPivot, leftGlove, rightGlove, guardShield };
         }
 
-        // شرارات كرتونية
-        const particles = [];
-        const sparkGeo = new THREE.BoxGeometry(0.15, 0.15, 0.15);
+        const playerRig = createFighter(0x00d2ff, 0xffbe0b);
+        const enemyRig = createFighter(0xff3366, 0xf8fafc);
 
-        function spawnBurst(x, y, z, colorHex, count = 12) {
+        // شرارات الضربات الكرتونية
+        const particles = [];
+        const sparkGeo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
+
+        function spawnSparks(x, y, z, colorHex, count = 10) {
             const mat = new THREE.MeshBasicMaterial({ color: colorHex });
             for (let i = 0; i < count; i++) {
-                const mesh = new THREE.Mesh(sparkGeo, mat);
-                mesh.position.set(x, y, z);
-                const angle = Math.random() * Math.PI * 2;
-                const spd = 2.4 + Math.random() * 4.2;
-                const vy = 1.8 + Math.random() * 4.5;
-                scene.add(mesh);
+                const m = new THREE.Mesh(sparkGeo, mat);
+                m.position.set(x, y, z);
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 2.5 + Math.random() * 4.5;
+                scene.add(m);
                 particles.push({
-                    mesh,
-                    vx: Math.cos(angle) * spd,
-                    vy,
-                    vz: Math.sin(angle) * spd,
-                    life: 0.45 + Math.random() * 0.2,
-                    maxLife: 0.65
+                    mesh: m,
+                    vx: Math.cos(ang) * spd,
+                    vy: 2 + Math.random() * 4,
+                    vz: Math.sin(ang) * spd,
+                    life: 0.35 + Math.random() * 0.15,
+                    maxLife: 0.5
                 });
             }
         }
 
-        // قوالب المنصات والبلورات والدروع
-        const segGeo = new THREE.CylinderGeometry(
-            PLAYER_ORBIT_RADIUS + 0.52,
-            PLAYER_ORBIT_RADIUS + 0.52,
-            0.36,
-            12,
-            1,
-            false,
-            0,
-            SEGMENT_ARC * 0.92
-        );
-
-        const safeMat = new THREE.MeshToonMaterial({ color: 0x38bdf8 });
-        const hazardMat = new THREE.MeshToonMaterial({ color: 0xff3366 });
-        const boostMat = new THREE.MeshToonMaterial({ color: 0xffbe0b });
-        const gemGeo = new THREE.OctahedronGeometry(0.3, 0);
-        const gemMat = new THREE.MeshToonMaterial({ color: 0xa855f7 });
-        const shieldPickupGeo = new THREE.IcosahedronGeometry(0.34, 0);
-        const shieldPickupMat = new THREE.MeshToonMaterial({ color: 0x06d6a0 });
-
-        let levels = [];
-        // الحالات: 'menu' | 'intro' | 'playing' | 'paused' | 'gameover'
+        // حالة اللعبة والمقاتلين
+        // 'menu' | 'intro' | 'fighting' | 'paused' | 'ended'
         let gameState = 'menu';
-        let overlayBeforeShop = 'startOverlay';
+        let introTimer = 0;
+        let bannerTimeout = null;
 
-        let introElapsed = 0;
-        const INTRO_DURATION = 0.72;
+        let roundIndex = 1;
+        let playerRoundWins = 0;
+        let enemyRoundWins = 0;
 
-        let score = 0;
-        let maxHeight = 0;
-        let highestGeneratedIndex = 0;
-        let combo = 0;
-        let hasShield = false;
+        const player = {
+            x: 0, z: 3.4, yaw: Math.PI,
+            hp: 100, superEnergy: 0,
+            attackTimer: 0, attackType: null, attackHitDone: false,
+            guardTimer: 0, stunTimer: 0,
+            vx: 0, vz: 0
+        };
 
-        let playerY = 1.2;
-        let playerVy = 0;
-        let towerRotation = 0;
-        let targetRotation = 0;
+        const enemy = {
+            x: 0, z: -3.4, yaw: 0,
+            hp: 100, superEnergy: 0,
+            attackTimer: 0, attackType: null, attackHitDone: false,
+            guardTimer: 0, stunTimer: 0,
+            aiCooldown: 0.6, strafeDir: 1, strafeTimer: 1.0,
+            vx: 0, vz: 0
+        };
 
-        const GRAVITY = 26;
-        const NORMAL_JUMP = 12.6;
-        const BOOST_JUMP = 19.2;
-
-        function setShield(active) {
-            hasShield = active;
-            shieldBubble.visible = active;
-            shieldBadge.classList.toggle('active', active);
+        function showBanner(text, duration = 950) {
+            bannerEl.textContent = text;
+            bannerEl.classList.add('show');
+            if (bannerTimeout) clearTimeout(bannerTimeout);
+            bannerTimeout = setTimeout(() => {
+                bannerEl.classList.remove('show');
+            }, duration);
         }
 
-        function updateComboUI() {
-            if (combo >= 2) {
-                comboValEl.textContent = combo;
-                comboBadge.classList.add('active');
-            } else {
-                comboBadge.classList.remove('active');
-            }
+        function syncHud() {
+            const pHp = Math.max(0, Math.ceil(player.hp));
+            const eHp = Math.max(0, Math.ceil(enemy.hp));
+            playerHpText.textContent = String(pHp);
+            enemyHpText.textContent = String(eHp);
+            playerHpBar.style.width = `${pHp}%`;
+            enemyHpBar.style.width = `${eHp}%`;
+
+            const pSup = Math.min(100, Math.floor(player.superEnergy));
+            const eSup = Math.min(100, Math.floor(enemy.superEnergy));
+            playerSuperBar.style.width = `${pSup}%`;
+            enemySuperBar.style.width = `${eSup}%`;
+
+            superBtn.classList.toggle('ready', pSup >= 100);
+            roundNumEl.textContent = `${roundIndex} / 3`;
         }
 
-        function clearLevels() {
-            for (const lvl of levels) {
-                towerGroup.remove(lvl.group);
-            }
-            levels = [];
+        function setupRoundPositions() {
+            player.x = 0;
+            player.z = 3.3;
+            player.yaw = Math.PI;
+            player.hp = 100;
+            player.attackTimer = 0;
+            player.attackType = null;
+            player.attackHitDone = false;
+            player.guardTimer = 0;
+            player.stunTimer = 0;
+            player.vx = 0;
+            player.vz = 0;
+
+            enemy.x = 0;
+            enemy.z = -3.3;
+            enemy.yaw = 0;
+            enemy.hp = 100;
+            enemy.attackTimer = 0;
+            enemy.attackType = null;
+            enemy.attackHitDone = false;
+            enemy.guardTimer = 0;
+            enemy.stunTimer = 0;
+            enemy.aiCooldown = 0.55;
+            enemy.vx = 0;
+            enemy.vz = 0;
+
+            syncHud();
         }
 
-        function clearParticles() {
-            for (let i = particles.length - 1; i >= 0; i--) {
-                scene.remove(particles[i].mesh);
-            }
-            particles.length = 0;
-        }
-
-        function createLevel(index) {
-            const lvlGroup = new THREE.Group();
-            const yPos = index * LEVEL_STEP;
-            lvlGroup.position.y = yPos;
-
-            const pattern = new Array(SEGMENT_COUNT).fill(1);
-
-            if (index === 0) {
-                pattern.fill(1);
-            } else {
-                const gapStart = Math.floor(Math.random() * SEGMENT_COUNT);
-                pattern[gapStart] = 0;
-                if (index < 12 || Math.random() < 0.55) {
-                    pattern[(gapStart + 1) % SEGMENT_COUNT] = 0;
-                }
-
-                const hazardCount = index < 4 ? 0 : Math.min(3, 1 + Math.floor(index / 14));
-                for (let h = 0; h < hazardCount; h++) {
-                    const idx = Math.floor(Math.random() * SEGMENT_COUNT);
-                    if (pattern[idx] === 1) {
-                        pattern[idx] = 2;
-                    }
-                }
-
-                if (!pattern.includes(1)) {
-                    pattern[(gapStart + 3) % SEGMENT_COUNT] = 1;
-                }
-
-                if (index > 2 && Math.random() < 0.22) {
-                    const safeIndices = pattern.map((v, i) => v === 1 ? i : -1).filter(i => i !== -1);
-                    if (safeIndices.length > 0) {
-                        const chosen = safeIndices[Math.floor(Math.random() * safeIndices.length)];
-                        pattern[chosen] = 3;
-                    }
-                }
-            }
-
-            let pickupMesh = null;
-            let pickupAngle = 0;
-            let pickupType = null;
-
-            for (let i = 0; i < SEGMENT_COUNT; i++) {
-                const type = pattern[i];
-                if (type === 0) continue;
-
-                const mat = type === 2 ? hazardMat : (type === 3 ? boostMat : safeMat);
-                const seg = new THREE.Mesh(segGeo, mat);
-                seg.rotation.y = i * SEGMENT_ARC;
-                lvlGroup.add(seg);
-
-                if (index > 1 && type === 1 && !pickupMesh && Math.random() < 0.34) {
-                    pickupAngle = (i + 0.46) * SEGMENT_ARC;
-                    if (!hasShield && Math.random() < 0.32) {
-                        pickupType = 'shield';
-                        pickupMesh = new THREE.Mesh(shieldPickupGeo, shieldPickupMat);
-                    } else {
-                        pickupType = 'gem';
-                        pickupMesh = new THREE.Mesh(gemGeo, gemMat);
-                    }
-                    pickupMesh.position.set(
-                        Math.sin(pickupAngle) * PLAYER_ORBIT_RADIUS,
-                        0.72,
-                        Math.cos(pickupAngle) * PLAYER_ORBIT_RADIUS
-                    );
-                    lvlGroup.add(pickupMesh);
-                }
-            }
-
-            const spinSpeed = index > 10 && Math.random() < 0.35
-                ? (Math.random() < 0.5 ? 0.55 : -0.55)
-                : 0;
-
-            towerGroup.add(lvlGroup);
-            levels.push({
-                index,
-                y: yPos,
-                group: lvlGroup,
-                pattern,
-                spinSpeed,
-                pickupMesh,
-                pickupAngle,
-                pickupType,
-                pickupCollected: false,
-                passed: false
-            });
-        }
-
-        function resetSceneForNewRun() {
-            clearLevels();
-            clearParticles();
-            score = 0;
-            maxHeight = 0;
-            combo = 0;
-            setShield(false);
-            updateComboUI();
-            applySelectedSkin();
-
-            playerY = 0.8;
-            playerVy = NORMAL_JUMP;
-            towerRotation = 0;
-            targetRotation = 0;
-            towerGroup.rotation.y = 0;
-            coreMesh.position.y = 40;
-
-            highestGeneratedIndex = 18;
-            for (let i = 0; i <= highestGeneratedIndex; i++) {
-                createLevel(i);
-            }
-
-            playerGroup.position.set(0, playerY, PLAYER_ORBIT_RADIUS);
-            playerGroup.scale.set(1, 1, 1);
-            camera.position.set(0, 4.5, 9.2);
-            camera.lookAt(0, 1.5, 0);
-            scoreEl.textContent = '0';
-        }
-
-        // بدء أنيميشن الدخول إلى اللعب
-        function startPlayWithIntro() {
+        function startMatch() {
             startOverlay.classList.remove('show');
             pauseOverlay.classList.remove('show');
-            gameOverOverlay.classList.remove('show');
-            shopOverlay.classList.remove('show');
+            endOverlay.classList.remove('show');
 
-            resetSceneForNewRun();
+            roundIndex = 1;
+            playerRoundWins = 0;
+            enemyRoundWins = 0;
+            player.superEnergy = 0;
+            enemy.superEnergy = 0;
+
+            setupRoundPositions();
             gameState = 'intro';
-            introElapsed = 0;
-            playerGroup.position.set(0, 7.5, PLAYER_ORBIT_RADIUS + 3.2);
-            playerGroup.scale.setScalar(0.35);
-            camera.position.set(0, 9.2, 13.5);
-            camera.lookAt(0, 2.2, 0);
-            playSound('intro');
+            introTimer = 0;
+
+            // أنيميشن دخول المقاتلين إلى الحلبة
+            playerRig.root.position.set(-4.5, 2.2, 6.5);
+            enemyRig.root.position.set(4.5, 2.2, -6.5);
+            showBanner('الجولة 1 — قاتل!', 1000);
         }
 
-        function triggerGameOver() {
-            gameState = 'gameover';
-            spawnBurst(0, playerY, PLAYER_ORBIT_RADIUS, 0xff3366, 18);
-            playSound('hit');
-            if (score > bestScore) {
-                bestScore = score;
+        function triggerAttack(actor, type) {
+            if (gameState !== 'fighting') return;
+            if (actor.attackTimer > 0 || actor.stunTimer > 0) return;
+
+            if (type === 'super') {
+                if (actor.superEnergy < 100) return;
+                actor.superEnergy = 0;
+                actor.attackType = 'super';
+                actor.attackTimer = 0.42;
+                playSound('super');
+            } else {
+                actor.attackType = 'punch';
+                actor.attackTimer = 0.28;
+                playSound('punch');
             }
-            saveProgress();
-            finalScoreEl.textContent = score;
-            gameOverOverlay.classList.add('show');
+
+            actor.attackHitDone = false;
+            actor.guardTimer = 0;
+            syncHud();
         }
 
-        // بناء واجهة متجر تلوين الكرات
-        function renderShop() {
-            shopGemsEl.textContent = gems;
-            shopGridEl.innerHTML = '';
+        function triggerGuard(actor) {
+            if (gameState !== 'fighting') return;
+            if (actor.stunTimer > 0) return;
+            actor.guardTimer = 0.45;
+            playSound('block');
+        }
 
-            for (const skin of BALL_SKINS) {
-                const isOwned = ownedSkins.includes(skin.id);
-                const isSelected = selectedSkinId === skin.id;
+        function applyStrike(attacker, defender, isSuper) {
+            const dx = defender.x - attacker.x;
+            const dz = defender.z - attacker.z;
+            const dist = Math.hypot(dx, dz);
+            const reach = isSuper ? 2.75 : 2.15;
 
-                const item = document.createElement('div');
-                item.className = 'skin-item' + (isSelected ? ' selected' : '');
+            if (dist > reach) return;
 
-                const swatch = document.createElement('div');
-                swatch.className = 'swatch';
-                swatch.style.background = skin.hex;
+            const isPlayerAttacker = attacker === player;
+            const hitX = (attacker.x + defender.x) * 0.5;
+            const hitZ = (attacker.z + defender.z) * 0.5;
 
-                const title = document.createElement('div');
-                title.className = 'skin-name';
-                title.textContent = skin.name;
+            const nx = dist > 0.001 ? dx / dist : 0;
+            const nz = dist > 0.001 ? dz / dist : 1;
 
-                const status = document.createElement('div');
-                status.className = 'skin-status ' + (isSelected ? 'active' : (isOwned ? 'owned' : 'locked'));
-                status.textContent = isSelected ? 'مختار' : (isOwned ? 'اختيار' : `${skin.cost} بلورة`);
+            if (defender.guardTimer > 0 && !isSuper) {
+                defender.hp = Math.max(0, defender.hp - 3);
+                defender.vx += nx * 4.5;
+                defender.vz += nz * 4.5;
+                attacker.superEnergy = Math.min(100, attacker.superEnergy + 8);
+                spawnSparks(hitX, 1.3, hitZ, 0x06d6a0, 8);
+                playSound('block');
+            } else {
+                const dmg = isSuper ? 26 : 12;
+                defender.hp = Math.max(0, defender.hp - dmg);
+                defender.stunTimer = isSuper ? 0.34 : 0.16;
+                defender.vx += nx * (isSuper ? 12 : 6.5);
+                defender.vz += nz * (isSuper ? 12 : 6.5);
+                attacker.superEnergy = Math.min(100, attacker.superEnergy + (isSuper ? 0 : 24));
+                defender.superEnergy = Math.min(100, defender.superEnergy + 10);
+                spawnSparks(hitX, 1.35, hitZ, isSuper ? 0xffbe0b : (isPlayerAttacker ? 0x00d2ff : 0xff3366), isSuper ? 18 : 11);
+                playSound('hit');
+            }
 
-                item.append(swatch, title, status);
-                item.addEventListener('click', () => {
-                    if (isOwned) {
-                        selectedSkinId = skin.id;
-                        applySelectedSkin();
-                        saveProgress();
-                        renderShop();
-                        playSound('gem');
-                    } else if (gems >= skin.cost) {
-                        gems -= skin.cost;
-                        ownedSkins.push(skin.id);
-                        selectedSkinId = skin.id;
-                        applySelectedSkin();
-                        saveProgress();
-                        renderShop();
-                        spawnBurst(0, playerY, PLAYER_ORBIT_RADIUS, skin.threeHex, 14);
-                        playSound('boost');
-                    } else {
-                        playSound('hit');
-                    }
-                });
+            syncHud();
+        }
 
-                shopGridEl.appendChild(item);
+        function handleRoundEnd() {
+            if (enemy.hp <= 0) {
+                playerRoundWins++;
+                showBanner('فزت بالجولة!', 1050);
+            } else {
+                enemyRoundWins++;
+                showBanner('خسرت الجولة!', 1050);
+            }
+
+            if (playerRoundWins >= 2 || enemyRoundWins >= 2) {
+                gameState = 'ended';
+                const wonMatch = playerRoundWins >= 2;
+                if (wonMatch) {
+                    wins++;
+                    localStorage.setItem(WINS_KEY, String(wins));
+                    winsEl.textContent = wins;
+                }
+                document.getElementById('endBadge').textContent = wonMatch ? 'بطل الحلبة' : 'نهاية النزال';
+                document.getElementById('endTitle').textContent = wonMatch ? 'انتصار رائع!' : 'هزيمة مشرّفة!';
+                document.getElementById('endTitle').style.color = wonMatch ? '#0284c7' : '#ff3366';
+                document.getElementById('endDesc').textContent = `النتيجة النهائية: أنت ${playerRoundWins} - ${enemyRoundWins} الخصم`;
+                endOverlay.classList.add('show');
+            } else {
+                roundIndex++;
+                setupRoundPositions();
+                gameState = 'intro';
+                introTimer = 0;
+                showBanner(`الجولة ${roundIndex}`, 900);
             }
         }
 
-        function openShopFrom(overlayEl) {
-            overlayBeforeShop = overlayEl;
-            overlayEl.classList.remove('show');
-            if (gameState === 'playing') gameState = 'paused';
-            renderShop();
-            shopOverlay.classList.add('show');
-        }
-
-        function closeShop() {
-            shopOverlay.classList.remove('show');
-            if (overlayBeforeShop) {
-                overlayBeforeShop.classList.add('show');
-            }
-        }
-
-        function getSegmentAtPlayer(lvl) {
-            const totalRot = towerRotation + lvl.group.rotation.y;
-            let localAngle = (-totalRot) % (Math.PI * 2);
-            if (localAngle < 0) localAngle += Math.PI * 2;
-            const segIndex = Math.floor(localAngle / SEGMENT_ARC) % SEGMENT_COUNT;
-            return lvl.pattern[segIndex];
-        }
-
+        // تحكم السحب باللمس لتحريك بطل اللاعب في الحلبة
         let isDragging = false;
-        let lastPointerX = 0;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let moveDirX = 0;
+        let moveDirZ = 0;
 
         canvas.addEventListener('pointerdown', (e) => {
-            if (gameState !== 'playing') return;
+            if (gameState !== 'fighting') return;
             isDragging = true;
-            lastPointerX = e.clientX;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
         }, { passive: true });
 
         canvas.addEventListener('pointermove', (e) => {
-            if (!isDragging || gameState !== 'playing') return;
-            const dx = e.clientX - lastPointerX;
-            lastPointerX = e.clientX;
-            targetRotation += dx * 0.0085;
+            if (!isDragging || gameState !== 'fighting') return;
+            const dx = (e.clientX - dragStartX) / 55;
+            const dy = (e.clientY - dragStartY) / 55;
+            const len = Math.hypot(dx, dy);
+            if (len > 0.12) {
+                const clamped = Math.min(1, len);
+                moveDirX = (dx / len) * clamped;
+                moveDirZ = (dy / len) * clamped;
+            } else {
+                moveDirX = 0;
+                moveDirZ = 0;
+            }
         }, { passive: true });
 
-        window.addEventListener('pointerup', () => {
+        function endDrag() {
             isDragging = false;
-        }, { passive: true });
+            moveDirX = 0;
+            moveDirZ = 0;
+        }
+        window.addEventListener('pointerup', endDrag, { passive: true });
+        window.addEventListener('pointercancel', endDrag, { passive: true });
 
-        const keys = { left: false, right: false };
+        // دعم لوحة المفاتيح
+        const keys = {};
         window.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
-            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+            keys[e.key.toLowerCase()] = true;
+            if (e.key === 'j' || e.key === 'J' || e.key === ' ') triggerAttack(player, 'punch');
+            else if (e.key === 'k' || e.key === 'K' || e.key === 'Shift') triggerGuard(player);
+            else if (e.key === 'l' || e.key === 'L' || e.key === 'Enter') triggerAttack(player, 'super');
             else if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') togglePause();
         });
         window.addEventListener('keyup', (e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
-            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+            keys[e.key.toLowerCase()] = false;
         });
 
         function togglePause() {
-            if (gameState === 'playing') {
+            if (gameState === 'fighting') {
                 gameState = 'paused';
                 pauseOverlay.classList.add('show');
-            } else if (gameState === 'paused' && !shopOverlay.classList.contains('show')) {
-                gameState = 'playing';
+            } else if (gameState === 'paused') {
+                gameState = 'fighting';
                 pauseOverlay.classList.remove('show');
             }
         }
 
-        document.getElementById('startBtn').addEventListener('click', startPlayWithIntro);
-        document.getElementById('restartBtn').addEventListener('click', startPlayWithIntro);
-        document.getElementById('restartFromPauseBtn').addEventListener('click', startPlayWithIntro);
-
-        document.getElementById('openShopBtn').addEventListener('click', () => openShopFrom(startOverlay));
-        document.getElementById('shopTopBtn').addEventListener('click', () => {
-            if (gameState === 'playing') {
-                gameState = 'paused';
-                openShopFrom(pauseOverlay);
-            } else if (startOverlay.classList.contains('show')) {
-                openShopFrom(startOverlay);
-            } else if (pauseOverlay.classList.contains('show')) {
-                openShopFrom(pauseOverlay);
-            } else if (gameOverOverlay.classList.contains('show')) {
-                openShopFrom(gameOverOverlay);
-            } else {
-                openShopFrom(startOverlay);
-            }
-        });
-        document.getElementById('shopFromPauseBtn').addEventListener('click', () => openShopFrom(pauseOverlay));
-        document.getElementById('shopFromOverBtn').addEventListener('click', () => openShopFrom(gameOverOverlay));
-        document.getElementById('closeShopBtn').addEventListener('click', closeShop);
-
+        document.getElementById('startBtn').addEventListener('click', startMatch);
+        document.getElementById('playAgainBtn').addEventListener('click', startMatch);
+        document.getElementById('restartFromPauseBtn').addEventListener('click', startMatch);
         document.getElementById('pauseBtn').addEventListener('click', togglePause);
         document.getElementById('resumeBtn').addEventListener('click', togglePause);
+
+        document.getElementById('punchBtn').addEventListener('click', () => triggerAttack(player, 'punch'));
+        document.getElementById('guardBtn').addEventListener('click', () => triggerGuard(player));
+        document.getElementById('superBtn').addEventListener('click', () => triggerAttack(player, 'super'));
 
         const soundBtn = document.getElementById('soundBtn');
         soundBtn.addEventListener('click', () => {
@@ -1034,9 +954,39 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        saveProgress();
-        resetSceneForNewRun();
-        gameState = 'menu';
+        function clampToArena(f) {
+            const r = Math.hypot(f.x, f.z);
+            const maxR = ARENA_RADIUS - 0.75;
+            if (r > maxR) {
+                f.x = (f.x / r) * maxR;
+                f.z = (f.z / r) * maxR;
+            }
+        }
+
+        function updateFighterRig(f, rig, dt) {
+            rig.root.position.x = f.x;
+            rig.root.position.z = f.z;
+            rig.root.rotation.y = f.yaw;
+
+            rig.guardShield.visible = f.guardTimer > 0;
+
+            // حركة القفازات أثناء الهجوم
+            let punchOffset = 0;
+            if (f.attackTimer > 0) {
+                const progress = 1 - (f.attackTimer / (f.attackType === 'super' ? 0.42 : 0.28));
+                punchOffset = Math.sin(progress * Math.PI) * (f.attackType === 'super' ? 1.25 : 0.85);
+            }
+            rig.rightGlove.position.z = 0.35 + punchOffset;
+            rig.leftGlove.position.z = 0.35 + punchOffset * 0.45;
+
+            // ميل خفيف عند التلقي أو الحركة
+            const tiltX = f.stunTimer > 0 ? -0.25 : (f.attackTimer > 0 ? 0.14 : 0);
+            rig.bodyPivot.rotation.x += (tiltX - rig.bodyPivot.rotation.x) * Math.min(1, dt * 16);
+        }
+
+        setupRoundPositions();
+        updateFighterRig(player, playerRig, 1);
+        updateFighterRig(enemy, enemyRig, 1);
 
         let lastTime = performance.now();
 
@@ -1044,11 +994,6 @@
             requestAnimationFrame(animate);
             const dt = Math.min((now - lastTime) / 1000, 0.05);
             lastTime = now;
-
-            // حركة السحب الكرتونية اللطيفة
-            for (const c of cloudClusters) {
-                c.position.x += Math.sin(now * 0.0008 + c.position.y) * 0.15 * dt;
-            }
 
             // تحديث الشرارات
             for (let i = particles.length - 1; i >= 0; i--) {
@@ -1067,145 +1012,134 @@
             }
 
             if (gameState === 'intro') {
-                introElapsed += dt;
-                const t = Math.min(1, introElapsed / INTRO_DURATION);
-                // منحنى دخول مرن (Ease Out Back)
+                introTimer += dt;
+                const t = Math.min(1, introTimer / 0.65);
                 const ease = 1 - Math.pow(1 - t, 3);
 
-                playerGroup.position.y = 7.5 * (1 - ease) + 0.8 * ease;
-                playerGroup.position.z = (PLAYER_ORBIT_RADIUS + 3.2) * (1 - ease) + PLAYER_ORBIT_RADIUS * ease;
-                playerGroup.scale.setScalar(0.35 + 0.65 * ease);
-                towerGroup.rotation.y = (1 - ease) * Math.PI * 1.5;
-
-                camera.position.set(0, 9.2 * (1 - ease) + 4.5 * ease, 13.5 * (1 - ease) + 9.2 * ease);
-                camera.lookAt(0, 2.2 * (1 - ease) + 1.5 * ease, 0);
+                playerRig.root.position.set(
+                    -4.5 * (1 - ease),
+                    2.2 * (1 - ease),
+                    6.5 * (1 - ease) + player.z * ease
+                );
+                enemyRig.root.position.set(
+                    4.5 * (1 - ease),
+                    2.2 * (1 - ease),
+                    -6.5 * (1 - ease) + enemy.z * ease
+                );
 
                 if (t >= 1) {
-                    gameState = 'playing';
-                    playerY = 0.8;
-                    playerVy = NORMAL_JUMP;
-                    towerGroup.rotation.y = 0;
-                    spawnBurst(0, 0.5, PLAYER_ORBIT_RADIUS, 0x00d2ff, 12);
-                    playSound('bounce');
+                    gameState = 'fighting';
                 }
-            } else if (gameState === 'playing') {
-                if (keys.left) targetRotation -= 3.2 * dt;
-                if (keys.right) targetRotation += 3.2 * dt;
+            } else if (gameState === 'fighting') {
+                // مدخلات حركة اللاعب
+                let inX = moveDirX;
+                let inZ = moveDirZ;
+                if (keys['arrowleft'] || keys['a']) inX -= 1;
+                if (keys['arrowright'] || keys['d']) inX += 1;
+                if (keys['arrowup'] || keys['w']) inZ -= 1;
+                if (keys['arrowdown'] || keys['s']) inZ += 1;
 
-                towerRotation += (targetRotation - towerRotation) * Math.min(1, dt * 22);
-                towerGroup.rotation.y = towerRotation;
+                const mag = Math.hypot(inX, inZ);
+                if (mag > 1) {
+                    inX /= mag;
+                    inZ /= mag;
+                }
 
-                const prevY = playerY;
-                playerY += playerVy * dt;
-                playerVy -= GRAVITY * dt;
+                if (player.stunTimer <= 0 && player.guardTimer <= 0) {
+                    player.x += inX * 5.6 * dt;
+                    player.z += inZ * 5.6 * dt;
+                }
 
-                const stretch = Math.max(0.84, Math.min(1.22, 1 + Math.abs(playerVy) * 0.01));
-                playerGroup.scale.set(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch));
-                if (hasShield) shieldBubble.rotation.y += dt * 2.2;
+                // تطبيق الدفع الارتدادي
+                player.x += player.vx * dt;
+                player.z += player.vz * dt;
+                player.vx *= Math.pow(0.001, dt);
+                player.vz *= Math.pow(0.001, dt);
+                clampToArena(player);
 
-                for (let i = levels.length - 1; i >= 0; i--) {
-                    const lvl = levels[i];
-                    if (lvl.spinSpeed !== 0) {
-                        lvl.group.rotation.y += lvl.spinSpeed * dt;
+                // توجيه اللاعب نحو الخصم
+                const toEnemyX = enemy.x - player.x;
+                const toEnemyZ = enemy.z - player.z;
+                player.yaw = Math.atan2(toEnemyX, toEnemyZ);
+
+                // ذكاء اصطناعي متوازن للخصم
+                const distToPlayer = Math.hypot(player.x - enemy.x, player.z - enemy.z);
+                enemy.yaw = Math.atan2(player.x - enemy.x, player.z - enemy.z);
+
+                enemy.strafeTimer -= dt;
+                if (enemy.strafeTimer <= 0) {
+                    enemy.strafeDir *= -1;
+                    enemy.strafeTimer = 0.7 + Math.random() * 0.9;
+                }
+
+                if (enemy.stunTimer <= 0 && enemy.guardTimer <= 0) {
+                    const dirX = distToPlayer > 0.01 ? (player.x - enemy.x) / distToPlayer : 0;
+                    const dirZ = distToPlayer > 0.01 ? (player.z - enemy.z) / distToPlayer : 1;
+                    const perpX = -dirZ * enemy.strafeDir;
+                    const perpZ = dirX * enemy.strafeDir;
+
+                    const approach = distToPlayer > 2.2 ? 0.85 : (distToPlayer < 1.35 ? -0.35 : 0.1);
+                    enemy.x += (dirX * approach + perpX * 0.65) * 4.4 * dt;
+                    enemy.z += (dirZ * approach + perpZ * 0.65) * 4.4 * dt;
+                }
+
+                enemy.x += enemy.vx * dt;
+                enemy.z += enemy.vz * dt;
+                enemy.vx *= Math.pow(0.001, dt);
+                enemy.vz *= Math.pow(0.001, dt);
+                clampToArena(enemy);
+
+                enemy.aiCooldown -= dt;
+                if (enemy.aiCooldown <= 0 && enemy.stunTimer <= 0 && enemy.attackTimer <= 0) {
+                    if (enemy.superEnergy >= 100 && distToPlayer < 2.8) {
+                        triggerAttack(enemy, 'super');
+                        enemy.aiCooldown = 1.1;
+                    } else if (distToPlayer < 2.25) {
+                        if (player.attackTimer > 0 && Math.random() < 0.45) {
+                            triggerGuard(enemy);
+                            enemy.aiCooldown = 0.55;
+                        } else {
+                            triggerAttack(enemy, 'punch');
+                            enemy.aiCooldown = 0.68 + Math.random() * 0.45;
+                        }
+                    } else {
+                        enemy.aiCooldown = 0.35;
                     }
+                }
 
-                    if (lvl.pickupMesh && !lvl.pickupCollected) {
-                        lvl.pickupMesh.rotation.y += dt * 3.5;
-                        const worldAngle = towerRotation + lvl.group.rotation.y + lvl.pickupAngle;
-                        const gx = Math.sin(worldAngle) * PLAYER_ORBIT_RADIUS;
-                        const gz = Math.cos(worldAngle) * PLAYER_ORBIT_RADIUS;
-                        const gy = lvl.y + 0.72;
-
-                        const dist = Math.hypot(gx, gy - playerY, gz - PLAYER_ORBIT_RADIUS);
-                        if (dist < 0.82) {
-                            lvl.pickupCollected = true;
-                            lvl.pickupMesh.visible = false;
-                            if (lvl.pickupType === 'shield') {
-                                setShield(true);
-                                spawnBurst(gx, gy, gz, 0x06d6a0, 12);
-                                playSound('bounce');
-                            } else {
-                                gems += 5;
-                                score += 15;
-                                scoreEl.textContent = score;
-                                saveProgress();
-                                spawnBurst(gx, gy, gz, 0xa855f7, 12);
-                                playSound('gem');
-                            }
+                // تحديث مؤقتات الهجوم والصد والصعق
+                for (const f of [player, enemy]) {
+                    if (f.guardTimer > 0) f.guardTimer = Math.max(0, f.guardTimer - dt);
+                    if (f.stunTimer > 0) f.stunTimer = Math.max(0, f.stunTimer - dt);
+                    if (f.attackTimer > 0) {
+                        f.attackTimer = Math.max(0, f.attackTimer - dt);
+                        const isSuper = f.attackType === 'super';
+                        const totalDur = isSuper ? 0.42 : 0.28;
+                        const elapsed = totalDur - f.attackTimer;
+                        if (!f.attackHitDone && elapsed >= totalDur * 0.38) {
+                            f.attackHitDone = true;
+                            applyStrike(f, f === player ? enemy : player, isSuper);
                         }
                     }
-
-                    if (!lvl.passed && playerY > lvl.y + 0.5 && lvl.index > 0) {
-                        lvl.passed = true;
-                        combo++;
-                        updateComboUI();
-                        score += 5 * Math.min(5, combo);
-                        scoreEl.textContent = score;
-                    }
-
-                    const surfaceY = lvl.y + 0.52;
-                    if (playerVy < 0 && prevY >= surfaceY && playerY <= surfaceY) {
-                        const segType = getSegmentAtPlayer(lvl);
-                        if (segType === 1) {
-                            playerY = surfaceY;
-                            playerVy = NORMAL_JUMP;
-                            combo = 0;
-                            updateComboUI();
-                            spawnBurst(0, surfaceY, PLAYER_ORBIT_RADIUS, 0x38bdf8, 7);
-                            playSound('bounce');
-                        } else if (segType === 3) {
-                            playerY = surfaceY;
-                            playerVy = BOOST_JUMP;
-                            combo += 2;
-                            updateComboUI();
-                            score += 20;
-                            scoreEl.textContent = score;
-                            spawnBurst(0, surfaceY, PLAYER_ORBIT_RADIUS, 0xffbe0b, 16);
-                            playSound('boost');
-                        } else if (segType === 2) {
-                            if (hasShield) {
-                                setShield(false);
-                                playerY = surfaceY + 0.25;
-                                playerVy = NORMAL_JUMP;
-                                spawnBurst(0, surfaceY, PLAYER_ORBIT_RADIUS, 0x06d6a0, 14);
-                                playSound('bounce');
-                            } else {
-                                triggerGameOver();
-                                break;
-                            }
-                        }
-                    }
-
-                    if (lvl.y < maxHeight - 16) {
-                        towerGroup.remove(lvl.group);
-                        levels.splice(i, 1);
-                    }
                 }
 
-                if (playerY > maxHeight) {
-                    maxHeight = playerY;
-                    coreMesh.position.y = maxHeight + 35;
-                    cloudGroup.position.y = maxHeight * 0.65;
+                updateFighterRig(player, playerRig, dt);
+                updateFighterRig(enemy, enemyRig, dt);
+
+                // كاميرا تتبع متزنة بين المقاتلين
+                const midX = (player.x + enemy.x) * 0.28;
+                const midZ = (player.z + enemy.z) * 0.28;
+                camera.position.x += (midX - camera.position.x) * Math.min(1, dt * 6);
+                camera.position.z += (11.8 + midZ * 0.35 - camera.position.z) * Math.min(1, dt * 6);
+                camera.lookAt(midX * 0.6, 1.0, midZ * 0.4);
+
+                if (player.hp <= 0 || enemy.hp <= 0) {
+                    handleRoundEnd();
                 }
-
-                while (highestGeneratedIndex * LEVEL_STEP < maxHeight + 28) {
-                    highestGeneratedIndex++;
-                    createLevel(highestGeneratedIndex);
-                }
-
-                if (playerY < maxHeight - 7.5) {
-                    triggerGameOver();
-                }
-
-                playerGroup.position.y = playerY;
-
-                const targetCamY = maxHeight + 3.4;
-                camera.position.y += (targetCamY - camera.position.y) * Math.min(1, dt * 7);
-                camera.lookAt(0, camera.position.y - 2.6, 0);
-
             } else if (gameState === 'menu') {
-                towerGroup.rotation.y += dt * 0.45;
-                playerGroup.position.y = 1.2 + Math.abs(Math.sin(now * 0.004)) * 1.1;
+                arenaGroup.rotation.y += dt * 0.15;
+                updateFighterRig(player, playerRig, dt);
+                updateFighterRig(enemy, enemyRig, dt);
             }
 
             renderer.render(scene, camera);
