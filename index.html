@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>قفزة المدار 3D</title>
+    <title>قفزة المدار 3D — النسخة المطورة</title>
     <style>
         :root {
             --bg: #060913;
@@ -12,6 +12,7 @@
             --pink: #ff2a6d;
             --gold: #ffd000;
             --purple: #a855f7;
+            --green: #22c55e;
             --text: #f8fafc;
             --muted: #94a3b8;
         }
@@ -86,6 +87,28 @@
             display: none;
         }
         .pill.combo.active { display: flex; }
+
+        .pill.shield {
+            color: var(--green);
+            border-color: rgba(34, 197, 94, 0.45);
+            display: none;
+        }
+        .pill.shield.active { display: flex; }
+
+        .theme-tag {
+            position: fixed;
+            top: calc(max(12px, env(safe-area-inset-top)) + 44px);
+            right: 14px;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--muted);
+            pointer-events: none;
+            z-index: 10;
+        }
 
         .controls-top {
             display: flex;
@@ -168,8 +191,8 @@
             border-radius: 14px;
             padding: 12px 14px;
             margin-bottom: 18px;
-            font-size: 0.86rem;
-            line-height: 1.8;
+            font-size: 0.85rem;
+            line-height: 1.85;
             color: #e2e8f0;
         }
 
@@ -215,6 +238,7 @@
             <div class="pill score">الارتفاع: <span id="scoreVal">0</span></div>
             <div class="pill best">الأعلى: <span id="bestVal">0</span></div>
             <div class="pill combo" id="comboBadge">تتابع ×<span id="comboVal">2</span></div>
+            <div class="pill shield" id="shieldBadge">درع طاقة</div>
         </div>
         <div class="controls-top">
             <button class="icon-btn" id="pauseBtn" title="إيقاف مؤقت">❚❚</button>
@@ -222,17 +246,19 @@
         </div>
     </div>
 
-    <div class="hint-bar">اسحب يميناً أو يساراً لتدوير البرج والهبوط على المنصات</div>
+    <div class="theme-tag" id="themeTag">قطاع السيان</div>
+    <div class="hint-bar">اسحب لتدوير البرج • اجمع الدروع والبلورات • تحوّل لوني كل 120 نقطة</div>
 
     <div class="overlay show" id="startOverlay">
         <div class="card">
             <h1>قفزة المدار 3D</h1>
-            <p>اقفز صعوداً حول برج النيون، وأدِر المدار لتهبط بأمان فوق المنصات المضيئة.</p>
+            <p>إصدار مطوّر برسومات نيون متحركة، دروع طاقة، وتبدّل ألوان ديناميكي أثناء الصعود.</p>
             <div class="features">
-                • <strong>سحب يمين/يسار:</strong> تدوير البرج بسلاسة في أي اتجاه.<br>
-                • <strong>المنصات الزرقاء:</strong> تمنحك قفزة تلقائية نحو الأعلى.<br>
-                • <strong>المناطق الحمراء:</strong> ليزر حارق يُنهي المحاولة فوراً.<br>
-                • <strong>المنصات الذهبية:</strong> قفزة فائقة + مضاعفة النقاط.
+                • <strong>منصات زرقاء:</strong> قفزة منتظمة وثابتة.<br>
+                • <strong>منصات ذهبية:</strong> دفع فائق للأعلى + شرارات مضاعفة.<br>
+                • <strong>كرات الدرع الخضراء:</strong> تحميك من ضربة ليزر واحدة.<br>
+                • <strong>بلورات الطاقة:</strong> نقاط إضافية وتأثير انفجار بصري.<br>
+                • <strong>تبدّل الثيمات:</strong> يتغير جو الإضاءة كلما ارتفعت.
             </div>
             <button class="primary-btn" id="startBtn">ابدأ الصعود</button>
         </div>
@@ -258,18 +284,47 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
-        const STORAGE_KEY = 'orbit_jump_3d_best';
+        const STORAGE_KEY = 'orbit_jump_3d_v2_best';
         const TOWER_RADIUS = 1.65;
         const PLAYER_ORBIT_RADIUS = 2.45;
         const LEVEL_STEP = 2.35;
         const SEGMENT_COUNT = 8;
         const SEGMENT_ARC = (Math.PI * 2) / SEGMENT_COUNT;
 
+        const THEMES = [
+            {
+                name: 'قطاع السيان',
+                bg: 0x060913,
+                accent: 0x00f3ff,
+                platform: 0x0284c7,
+                platformEmissive: 0x0369a1,
+                star: 0x67e8f9
+            },
+            {
+                name: 'سديم الأرجوان',
+                bg: 0x0b0616,
+                accent: 0xc084fc,
+                platform: 0x7e22ce,
+                platformEmissive: 0x581c87,
+                star: 0xe9d5ff
+            },
+            {
+                name: 'أفق الزمرد',
+                bg: 0x051110,
+                accent: 0x34d399,
+                platform: 0x047857,
+                platformEmissive: 0x065f46,
+                star: 0xa7f3d0
+            }
+        ];
+
         const canvas = document.getElementById('gameCanvas');
         const scoreEl = document.getElementById('scoreVal');
         const bestEl = document.getElementById('bestVal');
         const comboBadge = document.getElementById('comboBadge');
         const comboValEl = document.getElementById('comboVal');
+        const shieldBadge = document.getElementById('shieldBadge');
+        const themeTagEl = document.getElementById('themeTag');
         const finalScoreEl = document.getElementById('finalScoreVal');
 
         const startOverlay = document.getElementById('startOverlay');
@@ -321,6 +376,14 @@
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
                     osc.connect(gain); gain.connect(audioCtx.destination);
                     osc.start(now); osc.stop(now + 0.11);
+                } else if (type === 'shield') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(920, now + 0.2);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(now); osc.stop(now + 0.21);
                 } else if (type === 'hit') {
                     osc.type = 'sawtooth';
                     osc.frequency.setValueAtTime(180, now);
@@ -335,10 +398,10 @@
 
         // إعداد مشهد Three.js
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x060913);
-        scene.fog = new THREE.FogExp2(0x060913, 0.026);
+        scene.background = new THREE.Color(THEMES[0].bg);
+        scene.fog = new THREE.FogExp2(THEMES[0].bg, 0.024);
 
-        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 110);
         camera.position.set(0, 4.5, 9.2);
 
         const renderer = new THREE.WebGLRenderer({
@@ -349,28 +412,60 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(window.innerWidth, window.innerHeight);
 
-        const hemiLight = new THREE.HemisphereLight(0xbef2ff, 0x0f172a, 1.2);
+        const hemiLight = new THREE.HemisphereLight(0xbef2ff, 0x0f172a, 1.25);
         scene.add(hemiLight);
 
-        const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
         dirLight.position.set(6, 14, 8);
         scene.add(dirLight);
+
+        // نجوم الفضاء المحيطة (تتحرك مع الصعود)
+        const starCount = 140;
+        const starPositions = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = 8 + Math.random() * 16;
+            starPositions[i * 3] = Math.cos(angle) * radius;
+            starPositions[i * 3 + 1] = (Math.random() - 0.3) * 45;
+            starPositions[i * 3 + 2] = Math.sin(angle) * radius;
+        }
+        const starGeo = new THREE.BufferGeometry();
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+        const starMat = new THREE.PointsMaterial({
+            color: THEMES[0].star,
+            size: 0.16,
+            transparent: true,
+            opacity: 0.75
+        });
+        const starsMesh = new THREE.Points(starGeo, starMat);
+        scene.add(starsMesh);
 
         // مجموعة البرج القابلة للتدوير
         const towerGroup = new THREE.Group();
         scene.add(towerGroup);
 
-        // عمود البرج المركزي الممتد
         const coreGeo = new THREE.CylinderGeometry(TOWER_RADIUS, TOWER_RADIUS, 160, 24);
         const coreMat = new THREE.MeshStandardMaterial({
             color: 0x0f172a,
-            roughness: 0.4,
-            metalness: 0.35
+            roughness: 0.35,
+            metalness: 0.4
         });
         const coreMesh = new THREE.Mesh(coreGeo, coreMat);
         towerGroup.add(coreMesh);
 
-        // خطوط نيون عمودية على البرج لإظهار الدوران بوضوح
+        // حلقات طاقة دورية حول البرج لإثراء الشكل البصري
+        const accentRingGeo = new THREE.TorusGeometry(TOWER_RADIUS + 0.05, 0.035, 8, 32);
+        const accentRingMat = new THREE.MeshBasicMaterial({ color: THEMES[0].accent });
+        const accentRings = [];
+        for (let i = 0; i < 6; i++) {
+            const ring = new THREE.Mesh(accentRingGeo, accentRingMat);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.y = i * 9;
+            towerGroup.add(ring);
+            accentRings.push(ring);
+        }
+
+        // خطوط نيون عمودية على البرج
         const stripeGeo = new THREE.BoxGeometry(0.07, 160, 0.07);
         const stripeMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
         for (let i = 0; i < SEGMENT_COUNT; i++) {
@@ -385,27 +480,77 @@
             towerGroup.add(stripe);
         }
 
-        // كرة اللاعب المضيئة مع هالة
+        // كرة اللاعب + حلقة مدارية + درع حماية
         const playerGroup = new THREE.Group();
-        const ballMesh = new THREE.Mesh(
-            new THREE.SphereGeometry(0.36, 20, 20),
-            new THREE.MeshStandardMaterial({
-                color: 0x00f3ff,
-                emissive: 0x007791,
-                roughness: 0.15,
-                metalness: 0.2
+        const ballMat = new THREE.MeshStandardMaterial({
+            color: THEMES[0].accent,
+            emissive: 0x005f73,
+            roughness: 0.15,
+            metalness: 0.25
+        });
+        const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 20), ballMat);
+
+        const ringMat = new THREE.MeshBasicMaterial({ color: THEMES[0].accent });
+        const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 10, 24), ringMat);
+        ringMesh.rotation.x = Math.PI / 2;
+
+        const shieldBubble = new THREE.Mesh(
+            new THREE.SphereGeometry(0.66, 16, 16),
+            new THREE.MeshBasicMaterial({
+                color: 0x22c55e,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.6
             })
         );
-        const ringMesh = new THREE.Mesh(
-            new THREE.TorusGeometry(0.48, 0.04, 10, 24),
-            new THREE.MeshBasicMaterial({ color: 0x00f3ff })
-        );
-        ringMesh.rotation.x = Math.PI / 2;
-        playerGroup.add(ballMesh, ringMesh);
+        shieldBubble.visible = false;
+
+        playerGroup.add(ballMesh, ringMesh, shieldBubble);
         playerGroup.position.set(0, 1.2, PLAYER_ORBIT_RADIUS);
         scene.add(playerGroup);
 
-        // قوالب المنصات والبلورات
+        // أثر ضوئي خفيف خلف الكرة (Pool ثابت بدون ضغط على الذاكرة)
+        const trailPool = [];
+        const trailGeo = new THREE.SphereGeometry(0.2, 10, 10);
+        for (let i = 0; i < 8; i++) {
+            const mat = new THREE.MeshBasicMaterial({
+                color: THEMES[0].accent,
+                transparent: true,
+                opacity: 0.35 * (1 - i / 8)
+            });
+            const m = new THREE.Mesh(trailGeo, mat);
+            m.visible = false;
+            scene.add(m);
+            trailPool.push({ mesh: m, mat, baseOpacity: 0.35 * (1 - i / 8) });
+        }
+        let trailTimer = 0;
+        let trailIndex = 0;
+
+        // نظام جسيمات الشرارات والانفجارات الخفيف
+        const particles = [];
+        const sparkGeo = new THREE.BoxGeometry(0.13, 0.13, 0.13);
+
+        function spawnBurst(x, y, z, colorHex, count = 12) {
+            const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+            for (let i = 0; i < count; i++) {
+                const mesh = new THREE.Mesh(sparkGeo, mat);
+                mesh.position.set(x, y, z);
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2.2 + Math.random() * 4.5;
+                const vy = 1.5 + Math.random() * 4.2;
+                scene.add(mesh);
+                particles.push({
+                    mesh,
+                    vx: Math.cos(angle) * speed,
+                    vy,
+                    vz: Math.sin(angle) * speed,
+                    life: 0.45 + Math.random() * 0.25,
+                    maxLife: 0.7
+                });
+            }
+        }
+
+        // قوالب المنصات والبلورات والدروع
         const segGeo = new THREE.CylinderGeometry(
             PLAYER_ORBIT_RADIUS + 0.52,
             PLAYER_ORBIT_RADIUS + 0.52,
@@ -418,8 +563,8 @@
         );
 
         const safeMat = new THREE.MeshStandardMaterial({
-            color: 0x0284c7,
-            emissive: 0x0369a1,
+            color: THEMES[0].platform,
+            emissive: THEMES[0].platformEmissive,
             roughness: 0.3
         });
 
@@ -442,12 +587,21 @@
             roughness: 0.2
         });
 
+        const shieldPickupGeo = new THREE.IcosahedronGeometry(0.32, 0);
+        const shieldPickupMat = new THREE.MeshStandardMaterial({
+            color: 0x22c55e,
+            emissive: 0x14532d,
+            roughness: 0.2
+        });
+
         let levels = [];
-        let gameState = 'menu'; // 'menu' | 'playing' | 'paused' | 'gameover'
+        let gameState = 'menu';
         let score = 0;
         let maxHeight = 0;
         let highestGeneratedIndex = 0;
         let combo = 0;
+        let hasShield = false;
+        let currentThemeIndex = 0;
 
         let playerY = 1.2;
         let playerVy = 0;
@@ -458,6 +612,12 @@
         const NORMAL_JUMP = 12.6;
         const BOOST_JUMP = 19.2;
 
+        function setShield(active) {
+            hasShield = active;
+            shieldBubble.visible = active;
+            shieldBadge.classList.toggle('active', active);
+        }
+
         function updateComboUI() {
             if (combo >= 2) {
                 comboValEl.textContent = combo;
@@ -467,6 +627,27 @@
             }
         }
 
+        function applyTheme(index) {
+            const safeIdx = index % THEMES.length;
+            if (safeIdx === currentThemeIndex && themeTagEl.textContent === THEMES[safeIdx].name) return;
+            currentThemeIndex = safeIdx;
+            const th = THEMES[safeIdx];
+
+            scene.background.setHex(th.bg);
+            scene.fog.color.setHex(th.bg);
+            starMat.color.setHex(th.star);
+            accentRingMat.color.setHex(th.accent);
+            ballMat.color.setHex(th.accent);
+            ringMat.color.setHex(th.accent);
+            safeMat.color.setHex(th.platform);
+            safeMat.emissive.setHex(th.platformEmissive);
+
+            for (const t of trailPool) {
+                t.mat.color.setHex(th.accent);
+            }
+            themeTagEl.textContent = th.name;
+        }
+
         function clearLevels() {
             for (const lvl of levels) {
                 towerGroup.remove(lvl.group);
@@ -474,27 +655,29 @@
             levels = [];
         }
 
+        function clearParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                scene.remove(particles[i].mesh);
+            }
+            particles.length = 0;
+        }
+
         function createLevel(index) {
             const lvlGroup = new THREE.Group();
             const yPos = index * LEVEL_STEP;
             lvlGroup.position.y = yPos;
 
-            // تحديد نوع كل قطعة من القطع الثمانية حول البرج
-            // 0: فجوة، 1: منصة آمنة، 2: ليزر أحمر، 3: منصة ذهبية دافعة
             const pattern = new Array(SEGMENT_COUNT).fill(1);
 
             if (index === 0) {
-                // القاعدة الأولى آمنة بالكامل للبداية السلسة
                 pattern.fill(1);
             } else {
-                // فجوة واحدة أو اثنتان للعبور
                 const gapStart = Math.floor(Math.random() * SEGMENT_COUNT);
                 pattern[gapStart] = 0;
                 if (index < 12 || Math.random() < 0.55) {
                     pattern[(gapStart + 1) % SEGMENT_COUNT] = 0;
                 }
 
-                // إضافة عوائق حمراء مع التقدم في الارتفاع
                 const hazardCount = index < 4 ? 0 : Math.min(3, 1 + Math.floor(index / 14));
                 for (let h = 0; h < hazardCount; h++) {
                     const idx = Math.floor(Math.random() * SEGMENT_COUNT);
@@ -503,12 +686,10 @@
                     }
                 }
 
-                // التأكد من بقاء منصتين آمنتين على الأقل
                 if (!pattern.includes(1)) {
                     pattern[(gapStart + 3) % SEGMENT_COUNT] = 1;
                 }
 
-                // فرصة لوضع منصة قفز ذهبية فائقة
                 if (index > 2 && Math.random() < 0.22) {
                     const safeIndices = pattern.map((v, i) => v === 1 ? i : -1).filter(i => i !== -1);
                     if (safeIndices.length > 0) {
@@ -518,8 +699,9 @@
                 }
             }
 
-            let gemMesh = null;
-            let gemAngle = 0;
+            let pickupMesh = null;
+            let pickupAngle = 0;
+            let pickupType = null; // 'gem' | 'shield'
 
             for (let i = 0; i < SEGMENT_COUNT; i++) {
                 const type = pattern[i];
@@ -530,20 +712,24 @@
                 seg.rotation.y = i * SEGMENT_ARC;
                 lvlGroup.add(seg);
 
-                // وضع جوهرة طاقة فوق إحدى المنصات الآمنة أحياناً
-                if (index > 1 && type === 1 && !gemMesh && Math.random() < 0.28) {
-                    gemAngle = (i + 0.46) * SEGMENT_ARC;
-                    gemMesh = new THREE.Mesh(gemGeo, gemMat);
-                    gemMesh.position.set(
-                        Math.sin(gemAngle) * PLAYER_ORBIT_RADIUS,
+                if (index > 1 && type === 1 && !pickupMesh && Math.random() < 0.3) {
+                    pickupAngle = (i + 0.46) * SEGMENT_ARC;
+                    if (!hasShield && Math.random() < 0.35) {
+                        pickupType = 'shield';
+                        pickupMesh = new THREE.Mesh(shieldPickupGeo, shieldPickupMat);
+                    } else {
+                        pickupType = 'gem';
+                        pickupMesh = new THREE.Mesh(gemGeo, gemMat);
+                    }
+                    pickupMesh.position.set(
+                        Math.sin(pickupAngle) * PLAYER_ORBIT_RADIUS,
                         0.72,
-                        Math.cos(gemAngle) * PLAYER_ORBIT_RADIUS
+                        Math.cos(pickupAngle) * PLAYER_ORBIT_RADIUS
                     );
-                    lvlGroup.add(gemMesh);
+                    lvlGroup.add(pickupMesh);
                 }
             }
 
-            // سرعة دوران ذاتية خفيفة لبعض الطوابق العالية لزيادة الإثارة
             const spinSpeed = index > 10 && Math.random() < 0.35
                 ? (Math.random() < 0.5 ? 0.55 : -0.55)
                 : 0;
@@ -555,19 +741,25 @@
                 group: lvlGroup,
                 pattern,
                 spinSpeed,
-                gemMesh,
-                gemAngle,
-                gemCollected: false,
+                pickupMesh,
+                pickupAngle,
+                pickupType,
+                pickupCollected: false,
                 passed: false
             });
         }
 
         function resetGame() {
             clearLevels();
+            clearParticles();
             score = 0;
             maxHeight = 0;
             combo = 0;
+            setShield(false);
             updateComboUI();
+            applyTheme(0);
+
+            for (const t of trailPool) t.mesh.visible = false;
 
             playerY = 0.8;
             playerVy = NORMAL_JUMP;
@@ -575,6 +767,10 @@
             targetRotation = 0;
             towerGroup.rotation.y = 0;
             coreMesh.position.y = 40;
+
+            for (let i = 0; i < accentRings.length; i++) {
+                accentRings[i].position.y = i * 9;
+            }
 
             highestGeneratedIndex = 18;
             for (let i = 0; i <= highestGeneratedIndex; i++) {
@@ -598,6 +794,7 @@
 
         function triggerGameOver() {
             gameState = 'gameover';
+            spawnBurst(0, playerY, PLAYER_ORBIT_RADIUS, 0xff2a6d, 18);
             playSound('hit');
             if (score > bestScore) {
                 bestScore = score;
@@ -608,7 +805,6 @@
             gameOverOverlay.classList.add('show');
         }
 
-        // حساب نوع القطعة الموجودة مباشرة تحت اللاعب عند زاوية Z+
         function getSegmentAtPlayer(lvl) {
             const totalRot = towerRotation + lvl.group.rotation.y;
             let localAngle = (-totalRot) % (Math.PI * 2);
@@ -617,7 +813,6 @@
             return lvl.pattern[segIndex];
         }
 
-        // تحكم السحب باللمس والفأرة لتدوير البرج بسلاسة
         let isDragging = false;
         let lastPointerX = 0;
 
@@ -631,15 +826,13 @@
             if (!isDragging || gameState !== 'playing') return;
             const dx = e.clientX - lastPointerX;
             lastPointerX = e.clientX;
-            const sensitivity = 0.0085;
-            targetRotation += dx * sensitivity;
+            targetRotation += dx * 0.0085;
         }, { passive: true });
 
         window.addEventListener('pointerup', () => {
             isDragging = false;
         }, { passive: true });
 
-        // دعم الأسهم على لوحة المفاتيح
         const keys = { left: false, right: false };
         window.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
@@ -679,7 +872,6 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        // بناء مشهد الخلفية الابتدائي
         resetGame();
         gameState = 'menu';
 
@@ -690,11 +882,27 @@
             const dt = Math.min((now - lastTime) / 1000, 0.05);
             lastTime = now;
 
+            // تحديث جسيمات الشرارات في جميع الحالات
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.life -= dt;
+                if (p.life <= 0) {
+                    scene.remove(p.mesh);
+                    particles.splice(i, 1);
+                    continue;
+                }
+                p.mesh.position.x += p.vx * dt;
+                p.mesh.position.y += p.vy * dt;
+                p.mesh.position.z += p.vz * dt;
+                p.vy -= 12 * dt;
+                const s = Math.max(0.01, p.life / p.maxLife);
+                p.mesh.scale.setScalar(s);
+            }
+
             if (gameState === 'playing') {
                 if (keys.left) targetRotation -= 3.2 * dt;
                 if (keys.right) targetRotation += 3.2 * dt;
 
-                // استيفاء ناعم لدوران البرج
                 towerRotation += (targetRotation - towerRotation) * Math.min(1, dt * 22);
                 towerGroup.rotation.y = towerRotation;
 
@@ -702,46 +910,71 @@
                 playerY += playerVy * dt;
                 playerVy -= GRAVITY * dt;
 
-                // تأثير انضغاط وتمدد مرن للكرة حسب السرعة
                 const stretch = Math.max(0.84, Math.min(1.22, 1 + Math.abs(playerVy) * 0.01));
                 playerGroup.scale.set(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch));
                 ringMesh.rotation.z += dt * 3;
+                if (hasShield) shieldBubble.rotation.y += dt * 2.2;
 
-                // تحديث الطوابق والتحقق من التصادم والالتقاط
+                // تحديث أثر الذيل الضوئي
+                trailTimer -= dt;
+                if (trailTimer <= 0) {
+                    trailTimer = 0.032;
+                    const tr = trailPool[trailIndex];
+                    tr.mesh.position.set(0, playerY, PLAYER_ORBIT_RADIUS);
+                    tr.mesh.visible = true;
+                    trailIndex = (trailIndex + 1) % trailPool.length;
+                }
+
+                // تحريك حلقات الطاقة على البرج للأعلى مع التقدم
+                for (const ring of accentRings) {
+                    if (ring.position.y < maxHeight - 12) {
+                        ring.position.y += 54;
+                    }
+                }
+
                 for (let i = levels.length - 1; i >= 0; i--) {
                     const lvl = levels[i];
                     if (lvl.spinSpeed !== 0) {
                         lvl.group.rotation.y += lvl.spinSpeed * dt;
                     }
 
-                    // التحقق من التقاط الجوهرة
-                    if (lvl.gemMesh && !lvl.gemCollected) {
-                        lvl.gemMesh.rotation.y += dt * 3.5;
-                        const worldAngle = towerRotation + lvl.group.rotation.y + lvl.gemAngle;
+                    // التقاط الجوهرة أو الدرع
+                    if (lvl.pickupMesh && !lvl.pickupCollected) {
+                        lvl.pickupMesh.rotation.y += dt * 3.5;
+                        const worldAngle = towerRotation + lvl.group.rotation.y + lvl.pickupAngle;
                         const gx = Math.sin(worldAngle) * PLAYER_ORBIT_RADIUS;
                         const gz = Math.cos(worldAngle) * PLAYER_ORBIT_RADIUS;
                         const gy = lvl.y + 0.72;
 
                         const dist = Math.hypot(gx, gy - playerY, gz - PLAYER_ORBIT_RADIUS);
-                        if (dist < 0.78) {
-                            lvl.gemCollected = true;
-                            lvl.gemMesh.visible = false;
-                            score += 15;
-                            scoreEl.textContent = score;
-                            playSound('gem');
+                        if (dist < 0.82) {
+                            lvl.pickupCollected = true;
+                            lvl.pickupMesh.visible = false;
+                            if (lvl.pickupType === 'shield') {
+                                setShield(true);
+                                spawnBurst(gx, gy, gz, 0x22c55e, 12);
+                                playSound('shield');
+                            } else {
+                                score += 15;
+                                scoreEl.textContent = score;
+                                applyTheme(Math.floor(score / 120));
+                                spawnBurst(gx, gy, gz, 0xa855f7, 12);
+                                playSound('gem');
+                            }
                         }
                     }
 
-                    // احتساب نقاط التجاوز عند الصعود فوق الطابق
+                    // احتساب نقاط التجاوز
                     if (!lvl.passed && playerY > lvl.y + 0.5 && lvl.index > 0) {
                         lvl.passed = true;
                         combo++;
                         updateComboUI();
                         score += 5 * Math.min(5, combo);
                         scoreEl.textContent = score;
+                        applyTheme(Math.floor(score / 120));
                     }
 
-                    // التحقق من الهبوط على سطح المنصة أثناء السقوط فقط
+                    // الهبوط على سطح المنصة
                     const surfaceY = lvl.y + 0.52;
                     if (playerVy < 0 && prevY >= surfaceY && playerY <= surfaceY) {
                         const segType = getSegmentAtPlayer(lvl);
@@ -750,6 +983,7 @@
                             playerVy = NORMAL_JUMP;
                             combo = 0;
                             updateComboUI();
+                            spawnBurst(0, surfaceY, PLAYER_ORBIT_RADIUS, THEMES[currentThemeIndex].accent, 7);
                             playSound('bounce', 0);
                         } else if (segType === 3) {
                             playerY = surfaceY;
@@ -758,24 +992,33 @@
                             updateComboUI();
                             score += 20;
                             scoreEl.textContent = score;
+                            applyTheme(Math.floor(score / 120));
+                            spawnBurst(0, surfaceY, PLAYER_ORBIT_RADIUS, 0xffd000, 16);
                             playSound('boost');
                         } else if (segType === 2) {
-                            triggerGameOver();
-                            break;
+                            if (hasShield) {
+                                setShield(false);
+                                playerY = surfaceY + 0.25;
+                                playerVy = NORMAL_JUMP;
+                                spawnBurst(0, surfaceY, PLAYER_ORBIT_RADIUS, 0x22c55e, 14);
+                                playSound('shield');
+                            } else {
+                                triggerGameOver();
+                                break;
+                            }
                         }
                     }
 
-                    // حذف الطوابق البعيدة جداً في الأسفل لتوفير الذاكرة
                     if (lvl.y < maxHeight - 16) {
                         towerGroup.remove(lvl.group);
                         levels.splice(i, 1);
                     }
                 }
 
-                // تحديث أعلى ارتفاع وصل إليه اللاعب وتوليد طوابق جديدة
                 if (playerY > maxHeight) {
                     maxHeight = playerY;
                     coreMesh.position.y = maxHeight + 35;
+                    starsMesh.position.y = maxHeight * 0.65;
                 }
 
                 while (highestGeneratedIndex * LEVEL_STEP < maxHeight + 28) {
@@ -783,20 +1026,19 @@
                     createLevel(highestGeneratedIndex);
                 }
 
-                // السقوط تحت الشاشة يُنهي الجولة
                 if (playerY < maxHeight - 7.5) {
                     triggerGameOver();
                 }
 
                 playerGroup.position.y = playerY;
 
-                // كاميرا تتبع الصعود بنعومة مع ثبات بصري مريح
                 const targetCamY = maxHeight + 3.4;
                 camera.position.y += (targetCamY - camera.position.y) * Math.min(1, dt * 7);
                 camera.lookAt(0, camera.position.y - 2.6, 0);
 
             } else if (gameState === 'menu') {
                 towerGroup.rotation.y += dt * 0.45;
+                starsMesh.rotation.y += dt * 0.04;
                 playerGroup.position.y = 1.2 + Math.abs(Math.sin(now * 0.004)) * 1.1;
             }
 
